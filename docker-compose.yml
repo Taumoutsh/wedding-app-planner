@@ -1,0 +1,22 @@
+services:
+  wedding-planner:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: wedding-planner-app
+    ports:
+      - "0.0.0.0:6001:3001"
+      - "0.0.0.0:6002:3001"
+    environment:
+      - NODE_ENV=production
+      - PORT=3001
+      - DATABASE_URL=file:./prod.db
+    volumes:
+      - ./data/prod.db:/app/server/prisma/prod.db
+    restart: unless-stopped
+    networks:
+      - wedding-network
+
+networks:
+  wedding-network:
+    driver: bridge
