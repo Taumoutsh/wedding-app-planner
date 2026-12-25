@@ -32,11 +32,11 @@ export const Modal = ({ isOpen, onClose, title, children }: ModalProps) => {
     <div className="fixed inset-0 z-50 overflow-y-auto">
       <div className="flex min-h-screen items-center justify-center p-4">
         <div
-          className="fixed inset-0 bg-ink/50 transition-opacity"
+          className="fixed inset-0 bg-scrim/60 transition-opacity"
           onClick={onClose}
         />
 
-        <div className="relative mx-auto w-full max-w-md rounded-3xl bg-white p-5 shadow-xl sm:p-6">
+        <div className="relative mx-auto w-full max-w-md rounded-3xl bg-card p-5 shadow-xl sm:p-6">
           <div className="mb-4 flex items-center justify-between gap-3">
             <h2 className="text-2xl font-semibold">{title}</h2>
             <button

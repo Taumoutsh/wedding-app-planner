@@ -145,7 +145,7 @@ export const TaskCard = ({ task, onUpdate, dragHandle, sortable = true }: TaskCa
             <div className="-mb-2 mt-2 flex items-center justify-between gap-2">
               <button
                 onClick={() => setShowSubtaskModal(true)}
-                className="min-h-[44px] text-left font-semibold text-wine hover:text-wine-dark"
+                className="min-h-[44px] text-left font-semibold text-wine hover:text-wine-strong"
               >
                 {t('taskCard.addSubtask')}
               </button>

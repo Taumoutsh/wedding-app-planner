@@ -10,6 +10,7 @@ import { Icon } from './Icon';
 import { ProgressBar } from './ProgressBar';
 import { WeddingRings } from './WeddingRings';
 import { SubtaskSearch } from './SubtaskSearch';
+import { ThemeToggle } from './ThemeToggle';
 import { TodoListView } from './TodoListView';
 import { NavigationProvider } from '../contexts/NavigationContext';
 import { BudgetContext, SPENDING_MASK } from '../contexts/BudgetContext';
@@ -161,21 +162,21 @@ export const Dashboard = ({ onOpenAdmin }: DashboardProps) => {
   return (
     <NavigationProvider>
     <BudgetContext.Provider value={{ showSpending }}>
-    <div className="min-h-screen bg-white">
+    <div className="min-h-screen bg-page">
       <header className="bg-blush">
         <div className="mx-auto max-w-6xl px-4 pb-3 pt-4 sm:px-6 lg:px-8 lg:pb-8">
-          <div className="flex items-center justify-between gap-3">
+          <div className="flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between">
             <p className="min-w-0 truncate text-sm text-mauve sm:text-base">
               <span className="font-semibold text-ink">{user?.username}</span>
               {user?.weddingName ? ` · ${user.weddingName}` : ''}
             </p>
-            <div className="flex flex-shrink-0 items-center gap-1.5 sm:gap-2">
+            <div className="flex flex-shrink-0 items-center justify-between gap-1.5 sm:justify-end sm:gap-2">
               {categories.length > 0 && (
                 <>
                   <button
                     onClick={() => setShowTodoList((v) => !v)}
                     aria-pressed={showTodoList}
-                    className={`btn px-3 font-medium lg:px-4 ${showTodoList ? 'bg-ink text-white' : 'bg-white text-ink hover:bg-petal'}`}
+                    className={`btn px-3 font-medium lg:px-4 ${showTodoList ? 'bg-ink text-page' : 'bg-card text-ink hover:bg-petal'}`}
                     title={t('dashboard.todoListButton')}
                     aria-label={t('dashboard.todoListButton')}
                   >
@@ -206,6 +207,7 @@ export const Dashboard = ({ onOpenAdmin }: DashboardProps) => {
                   </button>
                 </>
               )}
+              <ThemeToggle />
               {user?.isAdmin && onOpenAdmin && (
                 <button
                   onClick={onOpenAdmin}
@@ -227,7 +229,7 @@ export const Dashboard = ({ onOpenAdmin }: DashboardProps) => {
             </div>
           </div>
 
-          <div className="mt-5 lg:mt-4 lg:flex lg:gap-14">
+          <div className="mt-1 sm:mt-5 lg:mt-4 lg:flex lg:gap-14">
             {/* On desktop the bottom padding leaves room for the toolbar, which is pulled
                 up beside the rings (it lives outside the header so it can stay sticky). */}
             <div className={`lg:flex lg:flex-1 lg:flex-col ${hasToolbar ? 'lg:justify-end lg:pb-[100px]' : 'lg:justify-center'}`}>
@@ -261,7 +263,7 @@ export const Dashboard = ({ onOpenAdmin }: DashboardProps) => {
         <>
           <div ref={toolbarSentinel} className="h-px bg-blush lg:-mt-[133px]" />
           <div
-            className={`sticky top-0 z-20 lg:mb-14 ${isPinned ? 'bg-blush shadow-[0_1px_0_#f0d9dc]' : 'bg-blush lg:bg-transparent'}`}
+            className={`sticky top-0 z-20 lg:mb-14 ${isPinned ? 'bg-blush shadow-[0_1px_0_rgb(var(--hush))]' : 'bg-blush lg:bg-transparent'}`}
           >
             <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-3 sm:px-6 lg:px-8">
               {isPinned && (
@@ -276,7 +278,7 @@ export const Dashboard = ({ onOpenAdmin }: DashboardProps) => {
                 <button
                   onClick={() => setRemainingOnly((v) => !v)}
                   aria-pressed={remainingOnly}
-                  className={`btn min-h-[52px] ${remainingOnly ? 'bg-ink text-white' : 'bg-white text-ink hover:bg-petal'}`}
+                  className={`btn min-h-[52px] ${remainingOnly ? 'bg-ink text-page' : 'bg-card text-ink hover:bg-petal'}`}
                 >
                   <Icon name="filter" />
                   {t('dashboard.remainingOnly')}

@@ -182,9 +182,15 @@ category) switch what the dashboard shows:
 The application must be usable on mobile and computer.
 
 ## Visual Design ("Alliances")
-- Colors are named tokens in `client/tailwind.config.js` (`blush`, `petal`, `hush`,
-  `track`, `rose`, `wine`, `mauve`, `ink`); use them instead of raw hex values.
-  `rose` is decorative only (too light for text)
+- Every color comes from one file, `client/src/theme/palette.ts`, which defines the
+  day and night themes. `tailwind.config.js` turns each key into a class (`bg-page`,
+  `bg-card`, `text-ink`, `bg-wine`, `text-on-wine`...); never use raw hex values nor
+  `white`/`black` classes. `rose` is decorative only. The Excel export uses the day
+  palette
+- Day/night toggle (`ThemeToggle.tsx`) in the dashboard, admin and login headers. The
+  theme follows the device setting until the user picks one; the choice is then kept
+  in `localStorage` under `theme`. `ThemeProvider` sets the `dark` class on `<html>`,
+  and an inline script in `index.html` does it before first paint
 - Shared classes live in `client/src/index.css`: `btn-primary`, `btn-secondary`,
   `btn-header`, `btn-icon`, `field`, `field-label`, `form-error`
 - Fonts are Outfit (titles) and Figtree (text), self-hosted via `@fontsource-variable`

@@ -7,7 +7,7 @@
 
 @layer base {
   body {
-    @apply m-0 bg-white font-sans text-ink;
+    @apply m-0 bg-page font-sans text-ink;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
@@ -32,16 +32,16 @@
   }
 
   .btn-primary {
-    @apply btn bg-wine text-white hover:bg-wine-dark;
+    @apply btn bg-wine text-on-wine hover:bg-wine-strong;
   }
 
   .btn-secondary {
-    @apply btn border border-hush bg-white text-ink hover:bg-petal;
+    @apply btn border border-hush bg-card text-ink hover:bg-petal;
   }
 
   /* White buttons sitting on the blush header band. */
   .btn-header {
-    @apply btn bg-white font-medium text-ink hover:bg-petal;
+    @apply btn bg-card font-medium text-ink hover:bg-petal;
   }
 
   .btn-icon {
@@ -49,7 +49,7 @@
   }
 
   .field {
-    @apply w-full rounded-xl border border-track bg-white px-3 py-2.5 text-base text-ink placeholder:text-mauve/70 focus:border-wine focus:outline-none focus:ring-1 focus:ring-wine;
+    @apply w-full rounded-xl border border-track bg-card px-3 py-2.5 text-base text-ink placeholder:text-mauve/70 focus:border-wine focus:outline-none focus:ring-1 focus:ring-wine;
   }
 
   /* iOS collapses an empty date input and centers its text. */
@@ -66,7 +66,7 @@
   }
 
   .form-error {
-    @apply rounded-xl border border-wine/30 bg-blush px-3 py-2 text-sm text-wine-dark;
+    @apply rounded-xl border border-wine/30 bg-blush px-3 py-2 text-sm text-wine-strong;
   }
 }
 

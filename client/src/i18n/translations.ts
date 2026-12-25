@@ -3,6 +3,8 @@ export const translations = {
     // Common / shared
     common: {
       dragToReorder: 'Drag to reorder',
+      darkTheme: 'Switch to night theme',
+      lightTheme: 'Switch to day theme',
     },
 
     // LoginForm
@@ -216,6 +218,8 @@ export const translations = {
     // Common / shared
     common: {
       dragToReorder: 'Glisser pour réordonner',
+      darkTheme: 'Passer en thème nuit',
+      lightTheme: 'Passer en thème jour',
     },
 
     // LoginForm

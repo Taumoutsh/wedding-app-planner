@@ -1,4 +1,11 @@
 import plugin from 'tailwindcss/plugin';
+import { palette } from './src/theme/palette';
+
+// '#fbe4e5' -> '251 228 229', so classes can still add an opacity (bg-ink/50).
+const channels = (hex) => hex.match(/[0-9a-f]{2}/gi).map((c) => parseInt(c, 16)).join(' ');
+
+const variables = (colors) =>
+  Object.fromEntries(Object.entries(colors).map(([name, hex]) => [`--${name}`, channels(hex)]));
 
 export default {
   content: [
@@ -7,18 +14,12 @@ export default {
   ],
   // Touch screens keep :hover on after a tap, which made toggled buttons look stuck.
   future: { hoverOnlyWhenSupported: true },
+  darkMode: 'selector',
   theme: {
     extend: {
-      colors: {
-        blush: '#fbe4e5', // header band, soft fills
-        petal: '#fdf4f4', // task tiles
-        hush: '#f0d9dc', // hairlines
-        track: '#f3c2c6', // empty part of rings and bars
-        rose: '#d97b8a', // budget ring (decorative only, too light for text)
-        wine: { DEFAULT: '#a3324a', dark: '#8a2740' }, // accent, buttons, progress
-        mauve: '#7a4553', // secondary text
-        ink: '#3b1220', // main text
-      },
+      colors: Object.fromEntries(
+        Object.keys(palette.light).map((name) => [name, `rgb(var(--${name}) / <alpha-value>)`])
+      ),
       fontFamily: {
         sans: ['"Figtree Variable"', 'system-ui', 'sans-serif'],
         display: ['"Outfit Variable"', 'system-ui', 'sans-serif'],
@@ -26,7 +27,13 @@ export default {
     },
   },
   plugins: [
-    // Devices with a real pointer, where secondary actions can wait for hover.
-    plugin(({ addVariant }) => addVariant('mouse', '@media (hover: hover) and (pointer: fine)')),
+    plugin(({ addBase, addVariant }) => {
+      addBase({
+        ':root': { colorScheme: 'light', ...variables(palette.light) },
+        ':root.dark': { colorScheme: 'dark', ...variables(palette.dark) },
+      });
+      // Devices with a real pointer, where secondary actions can wait for hover.
+      addVariant('mouse', '@media (hover: hover) and (pointer: fine)');
+    }),
   ],
 }

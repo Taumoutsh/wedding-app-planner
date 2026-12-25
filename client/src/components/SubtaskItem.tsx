@@ -98,7 +98,7 @@ export const SubtaskItem = ({ subtask, onUpdate, dragHandle }: SubtaskItemProps)
     <>
       <div
         ref={rootRef}
-        className={`group relative scroll-mt-32 rounded-xl bg-white p-3 transition ${highlight ? 'ring-2 ring-wine ring-offset-2' : ''}`}
+        className={`group relative scroll-mt-32 rounded-xl bg-card p-3 transition ${highlight ? 'ring-2 ring-wine ring-offset-2' : ''}`}
       >
         <div className="flex items-start gap-2.5">
           <div className="flex flex-shrink-0 flex-col items-center gap-0.5">
@@ -148,17 +148,17 @@ export const SubtaskItem = ({ subtask, onUpdate, dragHandle }: SubtaskItemProps)
               href={subtask.link}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex min-h-[36px] items-center gap-1 text-sm font-semibold text-wine underline underline-offset-2 hover:text-wine-dark"
+              className="inline-flex min-h-[36px] items-center gap-1 text-sm font-semibold text-wine underline underline-offset-2 hover:text-wine-strong"
             >
               <Icon name="link" className="h-4 w-4" />
               {t('subtaskItem.linkLabel')}
             </a>
           )}
           {/* With a mouse the actions show on hover or keyboard focus, over the percentage. */}
-          <div className="-mr-2 ml-auto flex mouse:absolute mouse:right-2 mouse:top-1 mouse:mr-0 mouse:rounded-lg mouse:bg-white mouse:opacity-0 mouse:transition-opacity mouse:has-[:focus-visible]:opacity-100 mouse:group-hover:opacity-100">
+          <div className="-mr-2 ml-auto flex mouse:absolute mouse:right-2 mouse:top-1 mouse:mr-0 mouse:rounded-lg mouse:bg-card mouse:opacity-0 mouse:transition-opacity mouse:has-[:focus-visible]:opacity-100 mouse:group-hover:opacity-100">
             <button
               onClick={handleToggleTodo}
-              className={`btn-icon mouse:h-7 mouse:w-7 ${inTodoList ? '!bg-wine !text-white hover:!bg-wine-dark' : ''}`}
+              className={`btn-icon mouse:h-7 mouse:w-7 ${inTodoList ? '!bg-wine !text-on-wine hover:!bg-wine-strong' : ''}`}
               title={todoLabel}
               aria-label={todoLabel}
               aria-pressed={inTodoList}

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { authApi } from '../services/api';
 import { useAuth } from '../contexts/AuthContext';
 import { useTranslation } from '../i18n/useTranslation';
+import { ThemeToggle } from './ThemeToggle';
 
 export const LoginForm = () => {
   const [username, setUsername] = useState('');
@@ -27,11 +28,12 @@ export const LoginForm = () => {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-blush px-4 py-8">
-      <div className="w-full max-w-md rounded-3xl bg-white p-6 sm:p-9">
+    <div className="min-h-screen flex items-center justify-center bg-blush px-4 py-20">
+      <ThemeToggle className="absolute right-4 top-4" />
+      <div className="w-full max-w-md rounded-3xl bg-card p-6 sm:p-9">
         <svg viewBox="0 0 64 42" className="mx-auto mb-5 h-20" fill="none" strokeWidth={4} aria-hidden="true">
           <circle cx="22" cy="21" r="17" className="stroke-wine" />
-          <circle cx="42" cy="21" r="17" className="stroke-white" strokeWidth={7} />
+          <circle cx="42" cy="21" r="17" className="stroke-card" strokeWidth={7} />
           <circle cx="42" cy="21" r="17" className="stroke-rose" />
           <path d="M22 4a17 17 0 0117 17" className="stroke-wine" />
         </svg>

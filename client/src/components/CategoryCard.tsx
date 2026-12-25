@@ -119,7 +119,7 @@ export const CategoryCard = ({ category, onUpdate, dragHandle, sortable = true }
 
   return (
     <>
-      <section className="bg-white">
+      <section>
         <div className="flex items-start gap-1 sm:items-center">
           <DragHandle handle={dragHandle} className="mt-3.5 h-9 w-6 text-mauve/60 hover:text-ink sm:mt-0" />
           <button

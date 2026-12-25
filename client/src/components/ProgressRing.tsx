@@ -4,7 +4,7 @@ export const ProgressRing = ({ percentage }: { percentage: number }) => (
     {percentage >= 100 ? (
       <>
         <circle cx="12" cy="12" r="11.5" className="fill-wine" />
-        <path d="M7 12.5l3.5 3.5L17 9" fill="none" stroke="white" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" />
+        <path d="M7 12.5l3.5 3.5L17 9" fill="none" className="stroke-on-wine" strokeWidth={2.5} strokeLinecap="round" strokeLinejoin="round" />
       </>
     ) : (
       <>

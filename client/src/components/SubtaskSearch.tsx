@@ -222,7 +222,7 @@ export const SubtaskSearch = ({ categories }: SubtaskSearchProps) => {
           placeholder={t('search.placeholder')}
           aria-label={t('search.placeholder')}
           // text-base (16px) stops iOS Safari from auto-zooming on focus.
-          className="h-[52px] w-full truncate rounded-xl bg-white pl-11 pr-10 text-base text-ink placeholder:text-mauve focus:outline-none focus:ring-2 focus:ring-wine"
+          className="h-[52px] w-full truncate rounded-xl bg-card pl-11 pr-10 text-base text-ink placeholder:text-mauve focus:outline-none focus:ring-2 focus:ring-wine"
           role="combobox"
           aria-expanded={showDropdown}
           aria-controls="subtask-search-listbox"
@@ -248,7 +248,7 @@ export const SubtaskSearch = ({ categories }: SubtaskSearchProps) => {
         <div
           id="subtask-search-listbox"
           role="listbox"
-          className="absolute z-30 mt-1 w-full max-h-80 overflow-y-auto min-w-[min(20rem,calc(100vw-2rem))] rounded-xl bg-white shadow-xl ring-1 ring-hush"
+          className="absolute z-30 mt-1 w-full max-h-80 overflow-y-auto min-w-[min(20rem,calc(100vw-2rem))] rounded-xl bg-card shadow-xl ring-1 ring-hush"
         >
           {results.length === 0 ? (
             <div className="px-3 py-3 text-sm text-mauve">{t('search.noResults')}</div>

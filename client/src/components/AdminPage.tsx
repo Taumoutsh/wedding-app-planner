@@ -4,6 +4,7 @@ import { adminApi } from '../services/api';
 import { useAuth } from '../contexts/AuthContext';
 import { useTranslation } from '../i18n/useTranslation';
 import { ConfirmDialog } from './ConfirmDialog';
+import { ThemeToggle } from './ThemeToggle';
 
 type PendingDelete =
   | { type: 'wedding'; id: number; name: string }
@@ -127,7 +128,7 @@ export const AdminPage = ({ onBack }: { onBack: () => void }) => {
   };
 
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-screen bg-page">
       <header className="sticky top-0 z-10 bg-blush">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 py-4 flex items-center gap-3">
           <button
@@ -140,6 +141,7 @@ export const AdminPage = ({ onBack }: { onBack: () => void }) => {
             {t('admin.back')}
           </button>
           <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">{t('admin.title')}</h1>
+          <ThemeToggle className="ml-auto" />
         </div>
       </header>
 
@@ -197,7 +199,7 @@ export const AdminPage = ({ onBack }: { onBack: () => void }) => {
                                 onClick={() => handleRename(w.id)}
                                 title={t('admin.save')}
                                 aria-label={t('admin.save')}
-                                className="btn-icon bg-wine text-white hover:bg-wine-dark hover:text-white"
+                                className="btn-icon bg-wine text-on-wine hover:bg-wine-strong hover:text-on-wine"
                               >
                                 <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
@@ -312,7 +314,7 @@ export const AdminPage = ({ onBack }: { onBack: () => void }) => {
                         <div className="flex items-center gap-2">
                           <span className="font-semibold truncate">{u.username}</span>
                           {u.isAdmin && (
-                            <span className="rounded-md bg-ink px-2 py-0.5 text-[13px] font-semibold text-white">
+                            <span className="rounded-md bg-ink px-2 py-0.5 text-[13px] font-semibold text-page">
                               {t('admin.adminBadge')}
                             </span>
                           )}
@@ -364,8 +366,8 @@ export const AdminPage = ({ onBack }: { onBack: () => void }) => {
 
       {/* Generated password reveal */}
       {reveal && (
-        <div className="fixed inset-0 bg-ink/50 flex items-center justify-center z-50 p-4">
-          <div className="w-full max-w-md rounded-3xl bg-white p-6 shadow-xl">
+        <div className="fixed inset-0 bg-scrim/60 flex items-center justify-center z-50 p-4">
+          <div className="w-full max-w-md rounded-3xl bg-card p-6 shadow-xl">
             <h3 className="mb-1 text-2xl font-semibold">
               {t('admin.passwordFor', { username: reveal.username })}
             </h3>

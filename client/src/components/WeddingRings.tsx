@@ -66,7 +66,7 @@ export const WeddingRings = ({
         <text x="140" y="180" fontSize="16">
           {progressLabel}
         </text>
-        <text x="360" y="156" fontSize={budget.length > 11 ? 21 : budget.length > 8 ? 25 : 30} fontWeight="600">
+        <text x="360" y="156" fontSize={budget.length > 10 ? 22 : budget.length > 8 ? 26 : 30} fontWeight="600">
           {budget}
         </text>
         <text x="360" y="180" fontSize="16">
