@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect, useMemo, useRef } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import { categoryApi } from '../services/api';
 import { useTranslation } from '../i18n/useTranslation';
@@ -6,11 +6,15 @@ import type { CategoryDTO } from '@wedding-planner/shared';
 import { CategoryCard } from './CategoryCard';
 import { CategoryFormModal } from './CategoryFormModal';
 import { SortableList } from './SortableList';
+import { Icon } from './Icon';
+import { ProgressBar } from './ProgressBar';
+import { WeddingRings } from './WeddingRings';
 import { SubtaskSearch } from './SubtaskSearch';
 import { TodoListView } from './TodoListView';
 import { NavigationProvider } from '../contexts/NavigationContext';
 import { BudgetContext, SPENDING_MASK } from '../contexts/BudgetContext';
 import { exportToExcel } from '../utils/exportToExcel';
+import { formatPrice, isLate } from '../utils/format';
 
 interface DashboardProps {
   onOpenAdmin?: () => void;
@@ -22,7 +26,9 @@ export const Dashboard = ({ onOpenAdmin }: DashboardProps) => {
   const [categories, setCategories] = useState<CategoryDTO[]>([]);
   const [loading, setLoading] = useState(true);
   const [showCategoryModal, setShowCategoryModal] = useState(false);
-  const [isScrolled, setIsScrolled] = useState(false);
+  // True once the search toolbar is pinned to the top of the window.
+  const [isPinned, setIsPinned] = useState(false);
+  const toolbarSentinel = useRef<HTMLDivElement>(null);
   const [exporting, setExporting] = useState(false);
   const [remainingOnly, setRemainingOnly] = useState<boolean>(
     () => localStorage.getItem('remainingOnly') === 'true'
@@ -57,29 +63,17 @@ export const Dashboard = ({ onOpenAdmin }: DashboardProps) => {
       .filter((cat) => cat.averageProgress < 100);
   }, [categories, remainingOnly]);
 
+  const hasToolbar = categories.length > 0 && !showTodoList;
+
   useEffect(() => {
-    const handleScroll = () => {
-      const isMobile = window.innerWidth < 640; // sm breakpoint
-
-      if (isMobile) {
-        // On mobile: always show scrolled state (collapsed header)
-        setIsScrolled(true);
-      } else {
-        // On desktop: show scrolled state when scrolling down
-        setIsScrolled(window.scrollY > 0);
-      }
-    };
-
-    // Set initial state
-    setIsScrolled(window.innerWidth < 640);
-
-    window.addEventListener('scroll', handleScroll);
-    window.addEventListener('resize', handleScroll);
-    return () => {
-      window.removeEventListener('scroll', handleScroll);
-      window.removeEventListener('resize', handleScroll);
-    };
-  }, []);
+    const sentinel = toolbarSentinel.current;
+    if (!sentinel) return;
+    const observer = new IntersectionObserver(([entry]) =>
+      setIsPinned(!entry.isIntersecting && entry.boundingClientRect.top < 0)
+    );
+    observer.observe(sentinel);
+    return () => observer.disconnect();
+  }, [hasToolbar]);
 
   const loadCategories = async () => {
     try {
@@ -118,6 +112,12 @@ export const Dashboard = ({ onOpenAdmin }: DashboardProps) => {
     return Math.round(categories.reduce((sum, cat) => sum + (cat.totalPrice || 0), 0) * 100) / 100;
   };
 
+  const allSubtasks = categories.flatMap((cat) => cat.tasks?.flatMap((task) => task.subtasks ?? []) ?? []);
+  const doneCount = allSubtasks.filter((subtask) => subtask.progressPercentage >= 100).length;
+  const lateCount = allSubtasks.filter((subtask) => isLate(subtask.date, subtask.progressPercentage)).length;
+  const progress = Math.round(overallProgress());
+  const budget = showSpending ? formatPrice(totalBudget(), language) : SPENDING_MASK;
+
   const handleReorderCategories = async (orderedIds: number[]) => {
     const byId = new Map(categories.map((category) => [category.id, category]));
     const reordered = orderedIds
@@ -146,306 +146,150 @@ export const Dashboard = ({ onOpenAdmin }: DashboardProps) => {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-50">
-        <div className="text-xl text-gray-600">{t('dashboard.loading')}</div>
+      <div className="flex min-h-screen items-center justify-center bg-blush">
+        <div className="text-xl text-mauve">{t('dashboard.loading')}</div>
       </div>
     );
   }
 
+  const spendingLabel = showSpending ? t('dashboard.hideSpending') : t('dashboard.showSpending');
+
   return (
     <NavigationProvider>
     <BudgetContext.Provider value={{ showSpending }}>
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100">
-      <header className="bg-gradient-to-br from-[#D97B8A] to-[#E8B4A1] shadow-lg sticky top-0 z-10 transition-all duration-300">
-        <div className={`max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 transition-all duration-300 ${isScrolled ? 'py-2 sm:py-3' : 'py-6'}`}>
-          {/* Title section - hidden on mobile when scrolled */}
-          {!isScrolled && (
-            <div className="flex justify-between items-start mb-6 sm:mb-4">
-              <div className="min-w-0">
-                <h1 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-white">
-                  {t('dashboard.heading')}
-                </h1>
-                {user?.username && (
-                  <p className="text-xs sm:text-sm text-white/80 mt-0.5 truncate">
-                    {user.username}
-                    {user.weddingName ? <span className="text-white/60"> · {user.weddingName}</span> : ''}
-                  </p>
-                )}
-              </div>
-              <div className="flex items-center gap-2 sm:gap-3 flex-shrink-0">
-                {categories.length > 0 && (
+    <div className="min-h-screen bg-white">
+      <header className="bg-blush">
+        <div className="mx-auto max-w-6xl px-4 pb-3 pt-4 sm:px-6 lg:px-8 lg:pb-8">
+          <div className="flex items-center justify-between gap-3">
+            <p className="min-w-0 truncate text-sm text-mauve sm:text-base">
+              <span className="font-semibold text-ink">{user?.username}</span>
+              {user?.weddingName ? ` · ${user.weddingName}` : ''}
+            </p>
+            <div className="flex flex-shrink-0 items-center gap-1.5 sm:gap-2">
+              {categories.length > 0 && (
+                <>
                   <button
                     onClick={() => setShowTodoList((v) => !v)}
                     aria-pressed={showTodoList}
-                    className={`flex items-center gap-1.5 px-3 py-1.5 text-xs sm:text-sm rounded-md transition font-medium ${showTodoList ? 'bg-white text-[#D97B8A]' : 'text-white bg-white/10 hover:bg-white/20'}`}
+                    className={`btn px-3 font-medium lg:px-4 ${showTodoList ? 'bg-ink text-white' : 'bg-white text-ink hover:bg-petal'}`}
                     title={t('dashboard.todoListButton')}
+                    aria-label={t('dashboard.todoListButton')}
                   >
-                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
-                    </svg>
-                    {t('dashboard.todoListButton')}
+                    <Icon name="list" />
+                    <span className="hidden lg:inline">{t('dashboard.todoListButton')}</span>
                   </button>
-                )}
-                {categories.length > 0 && (
                   <button
                     onClick={() => setShowSpending((v) => !v)}
                     aria-pressed={!showSpending}
-                    className="p-2 text-white hover:bg-white/20 rounded-md transition"
-                    title={showSpending ? t('dashboard.hideSpending') : t('dashboard.showSpending')}
-                    aria-label={showSpending ? t('dashboard.hideSpending') : t('dashboard.showSpending')}
+                    className="btn-header px-3 lg:px-4"
+                    title={spendingLabel}
+                    aria-label={spendingLabel}
                   >
-                    {showSpending ? (
-                      <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-                      </svg>
-                    ) : (
-                      <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 3l18 18" />
-                      </svg>
-                    )}
+                    <Icon name={showSpending ? 'eye' : 'eyeOff'} />
+                    <span className="hidden lg:inline">{spendingLabel}</span>
                   </button>
-                )}
-                {categories.length > 0 && (
                   <button
                     onClick={handleExport}
                     disabled={exporting}
-                    className="flex items-center gap-1.5 px-3 py-1.5 text-xs sm:text-sm text-white bg-white/10 hover:bg-white/20 rounded-md transition font-medium disabled:opacity-60"
+                    className="btn-header px-3 lg:px-4"
                     title={t('export.button')}
+                    aria-label={t('export.button')}
                   >
-                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-                    </svg>
-                    {exporting ? t('export.exporting') : t('export.button')}
-                  </button>
-                )}
-                {user?.isAdmin && onOpenAdmin && (
-                  <button
-                    onClick={onOpenAdmin}
-                    className="p-2 text-white hover:bg-white/20 rounded-md transition"
-                    title={t('admin.title')}
-                    aria-label={t('admin.title')}
-                  >
-                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                    </svg>
-                  </button>
-                )}
-                <button
-                  onClick={logout}
-                  className="p-2 text-white hover:bg-white/20 rounded-md transition"
-                  title={t('dashboard.logout')}
-                >
-                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
-                  </svg>
-                </button>
-              </div>
-            </div>
-          )}
-
-          {/* Compact title for scrolled state on mobile */}
-          {isScrolled && (
-            <div className="flex justify-between items-start gap-2 sm:hidden mb-2">
-              <div className="min-w-0">
-                <h1 className="text-lg font-bold text-white truncate">{t('dashboard.heading')}</h1>
-                {user?.username && (
-                  <p className="text-[11px] leading-tight text-white/80 truncate">
-                    {user.username}
-                    {user.weddingName ? <span className="text-white/60"> · {user.weddingName}</span> : ''}
-                  </p>
-                )}
-              </div>
-              <div className="flex items-center gap-1 flex-shrink-0">
-                {categories.length > 0 && (
-                  <button
-                    onClick={() => setShowTodoList((v) => !v)}
-                    aria-pressed={showTodoList}
-                    className={`p-2 rounded-md transition ${showTodoList ? 'bg-white text-[#D97B8A]' : 'text-white hover:bg-white/20'}`}
-                    title={t('dashboard.todoListButton')}
-                  >
-                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
-                    </svg>
-                  </button>
-                )}
-                {categories.length > 0 && (
-                  <button
-                    onClick={() => setShowSpending((v) => !v)}
-                    aria-pressed={!showSpending}
-                    className="p-2 text-white hover:bg-white/20 rounded-md transition"
-                    title={showSpending ? t('dashboard.hideSpending') : t('dashboard.showSpending')}
-                    aria-label={showSpending ? t('dashboard.hideSpending') : t('dashboard.showSpending')}
-                  >
-                    {showSpending ? (
-                      <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-                      </svg>
-                    ) : (
-                      <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 3l18 18" />
-                      </svg>
-                    )}
-                  </button>
-                )}
-                {categories.length > 0 && (
-                  <button
-                    onClick={handleExport}
-                    disabled={exporting}
-                    className="p-2 text-white hover:bg-white/20 rounded-md transition disabled:opacity-60"
-                    title={t('export.button')}
-                  >
-                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-                    </svg>
-                  </button>
-                )}
-                {user?.isAdmin && onOpenAdmin && (
-                  <button
-                    onClick={onOpenAdmin}
-                    className="p-2 text-white hover:bg-white/20 rounded-md transition"
-                    title={t('admin.title')}
-                    aria-label={t('admin.title')}
-                  >
-                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                    </svg>
-                  </button>
-                )}
-                <button
-                  onClick={logout}
-                  className="p-2 text-white hover:bg-white/20 rounded-md transition"
-                  title={t('dashboard.logout')}
-                >
-                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
-                  </svg>
-                </button>
-              </div>
-            </div>
-          )}
-
-          {/* Stats section - grid layout changes based on scroll state */}
-          <div className="flex items-center gap-3">
-          <div className={`grid items-center flex-1 min-w-0 ${isScrolled ? 'grid-cols-12 gap-2' : 'grid-cols-1 sm:grid-cols-3 gap-4'}`}>
-            {isScrolled ? (
-              <>
-                {/* Progress bar section - 4 columns */}
-                <div className="col-span-4 flex items-center gap-2 min-w-0">
-                  <div className="flex-1 bg-white/30 rounded-full h-2 min-w-0">
-                    <div
-                      className="bg-white h-2 rounded-full transition-all duration-300"
-                      style={{ width: `${overallProgress()}%` }}
-                    />
-                  </div>
-                  <span className="font-bold text-white text-xs min-w-fit">
-                    {overallProgress().toFixed(0)}%
-                  </span>
-                </div>
-
-                {/* Separator */}
-                <div className="col-span-1 flex items-center justify-center">
-                  <div className="h-4 w-px bg-white/30"></div>
-                </div>
-
-                {/* Budget - 5 columns */}
-                <div className="col-span-5 flex items-center gap-1 min-w-0">
-                  <span className="font-bold text-white text-xs truncate">
-                    {showSpending ? `${totalBudget().toFixed(2)}€` : SPENDING_MASK}
-                  </span>
-                </div>
-
-                {/* Spacer to push logout to the right */}
-                <div className="col-span-1"></div>
-
-                {/* Logout button - 1 column, pushed to right */}
-                <button
-                  onClick={logout}
-                  className="hidden sm:flex items-center justify-center p-1.5 text-white hover:bg-white/20 rounded-md transition col-span-1"
-                  title={t('dashboard.logout')}
-                >
-                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
-                  </svg>
-                </button>
-              </>
-            ) : (
-              <>
-                {/* Progress section - full width on non-scrolled */}
-                <div className="col-span-1 sm:col-span-1 flex flex-col gap-3">
-                  <div className="flex flex-col sm:flex-row sm:items-center gap-2 min-w-0">
-                    <span className="font-semibold text-pink-100 whitespace-nowrap text-xs sm:text-sm">
-                      {t('dashboard.overallProgress')}
+                    <Icon name="download" />
+                    <span className="hidden lg:inline">
+                      {exporting ? t('export.exporting') : t('export.button')}
                     </span>
-                    <div className="flex items-center gap-2 flex-1 min-w-0">
-                      <div className="flex-1 bg-white/30 rounded-full h-2 min-w-0">
-                        <div
-                          className="bg-white h-2 rounded-full transition-all duration-300"
-                          style={{ width: `${overallProgress()}%` }}
-                        />
-                      </div>
-                      <span className="font-bold text-white min-w-fit text-xs sm:text-sm min-w-[3.5rem]">
-                        {overallProgress().toFixed(0)}%
-                      </span>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Separator - non-scrolled */}
-                <div className="col-span-1 sm:col-span-1 flex items-center justify-center">
-                  <div className="h-6 w-px bg-white/30"></div>
-                </div>
-
-                {/* Budget section - non-scrolled */}
-                <div className="col-span-1 sm:col-span-1 flex items-center gap-1 sm:gap-2 min-w-0">
-                  <span className="font-semibold text-pink-100 whitespace-nowrap text-xs sm:text-sm">
-                    {t('dashboard.totalBudget')}
-                  </span>
-                  <span className="font-bold text-white truncate text-xs sm:text-sm">
-                    {showSpending ? `${totalBudget().toFixed(2)}€` : SPENDING_MASK}
-                  </span>
-                </div>
-              </>
-            )}
-          </div>
-
-          {categories.length > 0 && !showTodoList && (
-            <button
-              onClick={() => setRemainingOnly((v) => !v)}
-              aria-pressed={remainingOnly}
-              className="flex-shrink-0 flex items-center gap-2 px-2.5 py-1.5 rounded-md bg-white/10 hover:bg-white/20 text-white text-xs sm:text-sm font-medium transition"
-              title={t('dashboard.remainingOnly')}
-            >
-              <span
-                className={`relative inline-flex h-4 w-7 items-center rounded-full transition ${remainingOnly ? 'bg-white' : 'bg-white/30'}`}
+                  </button>
+                </>
+              )}
+              {user?.isAdmin && onOpenAdmin && (
+                <button
+                  onClick={onOpenAdmin}
+                  className="btn-header px-3"
+                  title={t('admin.title')}
+                  aria-label={t('admin.title')}
+                >
+                  <Icon name="gear" />
+                </button>
+              )}
+              <button
+                onClick={logout}
+                className="btn-header px-3"
+                title={t('dashboard.logout')}
+                aria-label={t('dashboard.logout')}
               >
-                <span
-                  className={`inline-block h-3 w-3 transform rounded-full bg-[#D97B8A] transition ${remainingOnly ? 'translate-x-3.5' : 'translate-x-0.5'}`}
-                />
-              </span>
-              <span className="whitespace-nowrap">{t('dashboard.remainingOnly')}</span>
-            </button>
-          )}
+                <Icon name="logout" />
+              </button>
+            </div>
           </div>
 
-          {categories.length > 0 && !showTodoList && <SubtaskSearch categories={categories} />}
+          <div className="mt-5 lg:mt-4 lg:flex lg:gap-14">
+            {/* On desktop the bottom padding leaves room for the toolbar, which is pulled
+                up beside the rings (it lives outside the header so it can stay sticky). */}
+            <div className={`lg:flex lg:flex-1 lg:flex-col ${hasToolbar ? 'lg:justify-end lg:pb-[100px]' : 'lg:justify-center'}`}>
+              <h1 className="text-4xl font-semibold leading-none tracking-tight sm:text-5xl lg:text-6xl">
+                {t('dashboard.heading')}
+              </h1>
+              {allSubtasks.length > 0 && (
+                <p className="mt-2 text-base text-mauve lg:mt-4 lg:text-lg">
+                  {t('dashboard.doneSummary', { done: String(doneCount), total: String(allSubtasks.length) })}
+                  {lateCount > 0 && (
+                    <span className="font-semibold text-wine">
+                      {' '}
+                      {t(lateCount === 1 ? 'dashboard.lateOne' : 'dashboard.lateMany', { count: String(lateCount) })}
+                    </span>
+                  )}
+                </p>
+              )}
+            </div>
+            <WeddingRings
+              percentage={progress}
+              progressLabel={t('dashboard.progressCaption')}
+              budget={budget}
+              budgetLabel={t('dashboard.budgetCaption')}
+              className="mx-auto mt-4 w-full max-w-[320px] lg:mt-0 lg:max-w-[500px] lg:flex-1"
+            />
+          </div>
         </div>
       </header>
 
-      <main className="max-w-7xl mx-auto px-2 sm:px-4 lg:px-8 py-4 sm:py-8 relative">
+      {hasToolbar && (
+        <>
+          <div ref={toolbarSentinel} className="h-px bg-blush lg:-mt-[133px]" />
+          <div
+            className={`sticky top-0 z-20 lg:mb-14 ${isPinned ? 'bg-blush shadow-[0_1px_0_#f0d9dc]' : 'bg-blush lg:bg-transparent'}`}
+          >
+            <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-3 sm:px-6 lg:px-8">
+              {isPinned && (
+                <div className="hidden flex-shrink-0 items-center gap-3 font-semibold sm:flex">
+                  <ProgressBar percentage={progress} className="w-24 !bg-track" />
+                  <span>{progress} %</span>
+                  <span className="font-normal text-mauve">{budget}</span>
+                </div>
+              )}
+              <div className={`flex min-w-0 flex-1 items-center gap-3 ${isPinned ? '' : 'lg:max-w-[calc(50%-28px)]'}`}>
+                <SubtaskSearch categories={categories} />
+                <button
+                  onClick={() => setRemainingOnly((v) => !v)}
+                  aria-pressed={remainingOnly}
+                  className={`btn min-h-[52px] ${remainingOnly ? 'bg-ink text-white' : 'bg-white text-ink hover:bg-petal'}`}
+                >
+                  <Icon name="filter" />
+                  {t('dashboard.remainingOnly')}
+                </button>
+              </div>
+            </div>
+          </div>
+        </>
+      )}
+
+      <main className="mx-auto max-w-6xl px-4 pb-16 pt-3 sm:px-6 lg:px-8">
         {categories.length === 0 ? (
           <div className="text-center py-12">
-            <p className="text-gray-600 mb-4">{t('dashboard.noCategoriesEmpty')}</p>
+            <p className="mb-4 text-mauve">{t('dashboard.noCategoriesEmpty')}</p>
             <button
               onClick={() => setShowCategoryModal(true)}
-              className="px-6 py-3 bg-[#D97B8A] text-white rounded-md hover:opacity-90 transition"
+              className="btn-primary min-h-[52px]"
             >
               {t('dashboard.createCategory')}
             </button>
@@ -457,11 +301,11 @@ export const Dashboard = ({ onOpenAdmin }: DashboardProps) => {
             onBack={() => setShowTodoList(false)}
           />
         ) : remainingOnly ? (
-          <div className="space-y-3 sm:space-y-6">
+          <div className="divide-y divide-hush">
             {visibleCategories.length === 0 ? (
               <div className="text-center py-16">
                 <div className="text-5xl mb-4">🎉</div>
-                <p className="text-gray-600">{t('dashboard.allDone')}</p>
+                <p className="text-mauve">{t('dashboard.allDone')}</p>
               </div>
             ) : (
               visibleCategories.map((category) => (
@@ -475,13 +319,13 @@ export const Dashboard = ({ onOpenAdmin }: DashboardProps) => {
             )}
           </div>
         ) : (
-          <div className="space-y-3 sm:space-y-6">
+          <div>
             <SortableList
               items={categories}
               getId={(category) => category.id}
               onReorder={handleReorderCategories}
               strategy="vertical"
-              className="space-y-3 sm:space-y-6"
+              className="divide-y divide-hush border-b border-hush"
               renderItem={(category, dragHandle) => (
                 <CategoryCard
                   category={category}
@@ -492,10 +336,10 @@ export const Dashboard = ({ onOpenAdmin }: DashboardProps) => {
             />
 
             {/* Add category button below the last category */}
-            <div className="flex justify-center pt-2 sm:pt-4">
+            <div className="pt-7">
               <button
                 onClick={() => setShowCategoryModal(true)}
-                className="px-4 sm:px-6 py-2 sm:py-3 bg-[#D97B8A] text-white rounded-md hover:opacity-90 transition font-semibold shadow-md text-sm sm:text-base"
+                className="btn-primary min-h-[52px] px-6"
               >
                 {t('dashboard.addCategory')}
               </button>

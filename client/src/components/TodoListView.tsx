@@ -2,6 +2,9 @@ import { useMemo, useState } from 'react';
 import type { CategoryDTO } from '@wedding-planner/shared';
 import { subtaskApi } from '../services/api';
 import { useTranslation } from '../i18n/useTranslation';
+import { formatDate, isLate } from '../utils/format';
+import { Icon } from './Icon';
+import { ProgressBar } from './ProgressBar';
 
 interface TodoItem {
   subtaskId: number;
@@ -18,18 +21,8 @@ interface TodoListViewProps {
   onBack: () => void;
 }
 
-const getProgressColor = (percentage: number) => {
-  if (percentage === 0) return 'bg-gray-300';
-  if (percentage < 25) return 'bg-red-500';
-  if (percentage < 50) return 'bg-orange-500';
-  if (percentage < 75) return 'bg-yellow-500';
-  if (percentage < 100) return 'bg-lime-500';
-  return 'bg-green-500';
-};
-
 export const TodoListView = ({ categories, onUpdate, onBack }: TodoListViewProps) => {
   const { t, language } = useTranslation();
-  const locale = language === 'fr' ? 'fr-FR' : 'en-US';
   // Ids currently being removed, so their row can fade out before the refetch.
   const [removing, setRemoving] = useState<Set<number>>(new Set());
 
@@ -77,11 +70,9 @@ export const TodoListView = ({ categories, onUpdate, onBack }: TodoListViewProps
   const backButton = (
     <button
       onClick={onBack}
-      className="flex items-center gap-1.5 mb-4 px-3 py-1.5 rounded-md bg-white text-[#D97B8A] shadow-sm hover:bg-[#F5E6E8] text-sm font-medium transition"
+      className="btn-secondary mb-6 mt-3"
     >
-      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
-      </svg>
+      <Icon name="back" className="h-4 w-4" />
       {t('dashboard.backToAll')}
     </button>
   );
@@ -92,7 +83,7 @@ export const TodoListView = ({ categories, onUpdate, onBack }: TodoListViewProps
         {backButton}
         <div className="text-center py-16">
           <div className="text-5xl mb-4">📝</div>
-          <p className="text-gray-600">{t('todo.empty')}</p>
+          <p className="text-mauve">{t('todo.empty')}</p>
         </div>
       </div>
     );
@@ -101,58 +92,49 @@ export const TodoListView = ({ categories, onUpdate, onBack }: TodoListViewProps
   return (
     <div>
       {backButton}
-      <div className="bg-white rounded-lg shadow-md overflow-hidden">
-      <div className="bg-gradient-to-r from-[#D97B8A] to-[#E8B4A1] px-4 py-3">
-        <h2 className="text-lg font-bold text-white">
+      <div>
+      <div className="mb-3">
+        <h2 className="text-3xl font-semibold tracking-tight">
           {t('todo.viewTitle')}{' '}
-          <span className="font-normal text-white/80">({items.length})</span>
+          <span className="font-normal text-mauve">({items.length})</span>
         </h2>
       </div>
-      <ul className="divide-y divide-gray-100">
+      <ul className="divide-y divide-hush border-y border-hush">
         {items.map((item) => {
-          const isPastDue = item.date && item.date < new Date();
+          const late = isLate(item.date, item.progressPercentage);
           const isRemoving = removing.has(item.subtaskId);
           return (
             <li
               key={item.subtaskId}
-              className={`flex items-center gap-3 px-4 py-3 transition ${isRemoving ? 'opacity-40' : 'hover:bg-gray-50'}`}
+              className={`flex items-center gap-3 py-3 transition ${isRemoving ? 'opacity-40' : ''}`}
             >
               <button
                 type="button"
                 onClick={() => handleRemove(item.subtaskId)}
                 disabled={isRemoving}
-                className="flex-shrink-0 w-6 h-6 rounded-full border-2 border-gray-300 hover:border-[#D97B8A] hover:bg-[#F5E6E8] flex items-center justify-center text-transparent hover:text-[#D97B8A] transition"
+                className="flex-shrink-0 flex h-8 w-8 items-center justify-center rounded-full border-2 border-track text-transparent hover:border-wine hover:bg-blush hover:text-wine transition"
                 title={t('todo.check')}
                 aria-label={t('todo.check')}
               >
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={3} d="M5 13l4 4L19 7" />
-                </svg>
+                <Icon name="check" className="h-4 w-4" />
               </button>
 
               <div className="min-w-0 flex-1">
-                <p className="text-sm font-medium text-gray-900 truncate">{item.title}</p>
-                <p className="text-xs text-gray-500 truncate">
-                  {item.categoryName} <span className="text-gray-400">›</span> {item.taskTitle}
+                <p className="break-words font-semibold">{item.title}</p>
+                <p className="truncate text-sm text-mauve">
+                  {item.categoryName} › {item.taskTitle}
                 </p>
               </div>
 
-              <div className="flex items-center gap-3 flex-shrink-0">
+              <div className="flex flex-shrink-0 flex-col items-end gap-1 sm:flex-row sm:items-center sm:gap-5">
                 {item.date && (
-                  <span className={`text-xs whitespace-nowrap ${isPastDue ? 'text-red-500 font-semibold' : 'text-gray-500'}`}>
-                    {item.date.toLocaleDateString(locale)}
+                  <span className={`whitespace-nowrap text-sm ${late ? 'font-semibold text-wine' : 'text-mauve'}`}>
+                    {formatDate(item.date, language)}
                   </span>
                 )}
                 <div className="flex items-center gap-1.5">
-                  <div className="w-12 bg-gray-200 rounded-full h-1.5">
-                    <div
-                      className={`h-1.5 rounded-full ${getProgressColor(item.progressPercentage)}`}
-                      style={{ width: `${item.progressPercentage}%` }}
-                    />
-                  </div>
-                  <span className="text-xs font-semibold text-gray-700 w-8 text-right">
-                    {item.progressPercentage}%
-                  </span>
+                  <ProgressBar percentage={item.progressPercentage} className="hidden w-20 sm:block" />
+                  <span className="w-11 text-right text-sm font-semibold">{item.progressPercentage} %</span>
                 </div>
               </div>
             </li>

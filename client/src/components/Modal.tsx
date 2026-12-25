@@ -32,16 +32,16 @@ export const Modal = ({ isOpen, onClose, title, children }: ModalProps) => {
     <div className="fixed inset-0 z-50 overflow-y-auto">
       <div className="flex min-h-screen items-center justify-center p-4">
         <div
-          className="fixed inset-0 bg-black bg-opacity-50 transition-opacity"
+          className="fixed inset-0 bg-ink/50 transition-opacity"
           onClick={onClose}
         />
 
-        <div className="relative bg-white rounded-lg shadow-xl w-full max-w-md mx-auto">
-          <div className="flex items-center justify-between p-4 border-b">
-            <h2 className="text-xl font-semibold text-gray-800">{title}</h2>
+        <div className="relative mx-auto w-full max-w-md rounded-3xl bg-white p-5 shadow-xl sm:p-6">
+          <div className="mb-4 flex items-center justify-between gap-3">
+            <h2 className="text-2xl font-semibold">{title}</h2>
             <button
               onClick={onClose}
-              className="text-gray-400 hover:text-gray-600 transition"
+              className="btn-icon -mr-1.5"
             >
               <svg
                 className="w-6 h-6"
@@ -59,7 +59,7 @@ export const Modal = ({ isOpen, onClose, title, children }: ModalProps) => {
             </button>
           </div>
 
-          <div className="p-4">{children}</div>
+          {children}
         </div>
       </div>
     </div>

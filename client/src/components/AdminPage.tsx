@@ -127,57 +127,57 @@ export const AdminPage = ({ onBack }: { onBack: () => void }) => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100">
-      <header className="bg-gradient-to-br from-[#D97B8A] to-[#E8B4A1] shadow-lg sticky top-0 z-10">
+    <div className="min-h-screen bg-white">
+      <header className="sticky top-0 z-10 bg-blush">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 py-4 flex items-center gap-3">
           <button
             onClick={onBack}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-white/10 hover:bg-white/20 text-white text-sm font-medium transition"
+            className="btn-header"
           >
             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
             </svg>
             {t('admin.back')}
           </button>
-          <h1 className="text-xl sm:text-2xl font-bold text-white">{t('admin.title')}</h1>
+          <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">{t('admin.title')}</h1>
         </div>
       </header>
 
       <main className="max-w-5xl mx-auto px-3 sm:px-6 py-6 space-y-8">
         {error && (
-          <div className="bg-red-50 border border-red-200 text-red-700 px-3 py-2 rounded text-sm">
+          <div className="form-error">
             {error}
           </div>
         )}
 
         {loading ? (
-          <div className="text-center py-12 text-gray-600">{t('admin.loading')}</div>
+          <div className="text-center py-12 text-mauve">{t('admin.loading')}</div>
         ) : (
           <>
             {/* Weddings */}
-            <section className="bg-white rounded-lg shadow-md overflow-hidden">
-              <div className="bg-gradient-to-r from-[#D97B8A] to-[#E8B4A1] px-4 py-3">
-                <h2 className="text-lg font-bold text-white">{t('admin.weddings')}</h2>
+            <section className="rounded-3xl bg-petal p-4 sm:p-6">
+              <div className="mb-4">
+                <h2 className="text-2xl font-semibold">{t('admin.weddings')}</h2>
               </div>
-              <div className="p-4 space-y-3">
+              <div className="space-y-3">
                 <div className="flex gap-2">
                   <input
                     value={newWeddingName}
                     onChange={(e) => setNewWeddingName(e.target.value)}
                     onKeyDown={(e) => e.key === 'Enter' && handleCreateWedding()}
                     placeholder={t('admin.weddingNamePlaceholder')}
-                    className="flex-1 h-12 px-3 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-[#D97B8A]"
+                    className="field h-12 min-w-0 flex-1"
                     style={{ fontSize: '16px' }}
                   />
                   <button
                     onClick={handleCreateWedding}
-                    className="h-12 px-4 bg-[#D97B8A] text-white rounded-md text-sm font-medium hover:opacity-90 transition"
+                    className="btn-primary h-12"
                   >
                     {t('admin.create')}
                   </button>
                 </div>
 
-                <ul className="divide-y divide-gray-100">
+                <ul className="divide-y divide-hush">
                   {weddings.map((w) => {
                     const isCurrent = user?.weddingId === w.id;
                     return (
@@ -190,14 +190,14 @@ export const AdminPage = ({ onBack }: { onBack: () => void }) => {
                                 onChange={(e) => setRenameValue(e.target.value)}
                                 onKeyDown={(e) => e.key === 'Enter' && handleRename(w.id)}
                                 autoFocus
-                                className="flex-1 min-w-0 h-10 px-2 border border-gray-300 rounded-md text-sm"
+                                className="field h-10 min-w-0 flex-1"
                                 style={{ fontSize: '16px' }}
                               />
                               <button
                                 onClick={() => handleRename(w.id)}
                                 title={t('admin.save')}
                                 aria-label={t('admin.save')}
-                                className="p-2 rounded-md bg-[#D97B8A] text-white hover:opacity-90 transition flex-shrink-0"
+                                className="btn-icon bg-wine text-white hover:bg-wine-dark hover:text-white"
                               >
                                 <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
@@ -207,7 +207,7 @@ export const AdminPage = ({ onBack }: { onBack: () => void }) => {
                                 onClick={() => setRenamingId(null)}
                                 title={t('admin.cancel')}
                                 aria-label={t('admin.cancel')}
-                                className="p-2 rounded-md border border-gray-300 text-gray-600 hover:bg-gray-50 transition flex-shrink-0"
+                                className="btn-icon"
                               >
                                 <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
@@ -217,14 +217,14 @@ export const AdminPage = ({ onBack }: { onBack: () => void }) => {
                           ) : (
                             <>
                               <div className="flex items-center gap-2">
-                                <span className="font-medium text-gray-900 truncate">{w.name}</span>
+                                <span className="font-semibold truncate">{w.name}</span>
                                 {isCurrent && (
-                                  <span className="text-[10px] uppercase tracking-wide bg-[#F5E6E8] text-[#D97B8A] px-1.5 py-0.5 rounded font-semibold">
+                                  <span className="rounded-md bg-blush px-2 py-0.5 text-[13px] font-semibold text-wine">
                                     {t('admin.current')}
                                   </span>
                                 )}
                               </div>
-                              <p className="text-xs text-gray-500">
+                              <p className="text-sm text-mauve">
                                 {t('admin.weddingMeta', {
                                   users: String(w.userCount),
                                   categories: String(w.categoryCount),
@@ -242,7 +242,7 @@ export const AdminPage = ({ onBack }: { onBack: () => void }) => {
                               }}
                               title={t('admin.rename')}
                               aria-label={t('admin.rename')}
-                              className="p-2 rounded-md border border-gray-300 text-gray-600 hover:bg-gray-50 transition"
+                              className="btn-icon"
                             >
                               <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
@@ -251,7 +251,7 @@ export const AdminPage = ({ onBack }: { onBack: () => void }) => {
                             <button
                               onClick={() => setPendingDelete({ type: 'wedding', id: w.id, name: w.name })}
                               disabled={isCurrent}
-                              className="p-2 rounded-md border border-red-200 text-red-600 hover:bg-red-50 transition disabled:opacity-40 disabled:cursor-not-allowed"
+                              className="btn-icon hover:text-wine"
                               title={isCurrent ? t('admin.cannotDeleteCurrent') : t('admin.delete')}
                               aria-label={t('admin.delete')}
                             >
@@ -269,23 +269,23 @@ export const AdminPage = ({ onBack }: { onBack: () => void }) => {
             </section>
 
             {/* Accounts */}
-            <section className="bg-white rounded-lg shadow-md overflow-hidden">
-              <div className="bg-gradient-to-r from-[#D97B8A] to-[#E8B4A1] px-4 py-3">
-                <h2 className="text-lg font-bold text-white">{t('admin.accounts')}</h2>
+            <section className="rounded-3xl bg-petal p-4 sm:p-6">
+              <div className="mb-4">
+                <h2 className="text-2xl font-semibold">{t('admin.accounts')}</h2>
               </div>
-              <div className="p-4 space-y-3">
+              <div className="space-y-3">
                 <div className="flex flex-col sm:flex-row gap-2">
                   <input
                     value={newUserName}
                     onChange={(e) => setNewUserName(e.target.value)}
                     placeholder={t('admin.usernamePlaceholder')}
-                    className="w-full sm:w-auto sm:flex-1 h-12 px-3 border border-gray-300 rounded-md text-sm focus:outline-none focus:ring-2 focus:ring-[#D97B8A]"
+                    className="field h-12 sm:w-auto sm:flex-1"
                     style={{ fontSize: '16px' }}
                   />
                   <select
                     value={newUserWeddingId}
                     onChange={(e) => setNewUserWeddingId(e.target.value === '' ? '' : Number(e.target.value))}
-                    className="h-12 px-3 border border-gray-300 rounded-md text-sm bg-white focus:outline-none focus:ring-2 focus:ring-[#D97B8A]"
+                    className="field h-12 sm:w-auto"
                     style={{ fontSize: '16px' }}
                   >
                     {weddings.map((w) => (
@@ -296,35 +296,35 @@ export const AdminPage = ({ onBack }: { onBack: () => void }) => {
                   </select>
                   <button
                     onClick={handleCreateUser}
-                    className="h-12 px-4 bg-[#D97B8A] text-white rounded-md text-sm font-medium hover:opacity-90 transition"
+                    className="btn-primary h-12"
                   >
                     {t('admin.createAccount')}
                   </button>
                 </div>
 
-                <ul className="divide-y divide-gray-100">
+                <ul className="divide-y divide-hush">
                   {visibleUsers.length === 0 && (
-                    <li className="py-4 text-sm text-gray-500 text-center">{t('admin.noAccounts')}</li>
+                    <li className="py-4 text-sm text-mauve text-center">{t('admin.noAccounts')}</li>
                   )}
                   {visibleUsers.map((u) => (
                     <li key={u.id} className="py-3 flex items-center gap-2 sm:gap-3">
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-2">
-                          <span className="font-medium text-gray-900 truncate">{u.username}</span>
+                          <span className="font-semibold truncate">{u.username}</span>
                           {u.isAdmin && (
-                            <span className="text-[10px] uppercase tracking-wide bg-amber-100 text-amber-700 px-1.5 py-0.5 rounded font-semibold">
+                            <span className="rounded-md bg-ink px-2 py-0.5 text-[13px] font-semibold text-white">
                               {t('admin.adminBadge')}
                             </span>
                           )}
                         </div>
-                        <p className="text-xs text-gray-500 truncate">{weddingName(u.weddingId)}</p>
+                        <p className="text-sm text-mauve truncate">{weddingName(u.weddingId)}</p>
                       </div>
                       <div className="flex items-center gap-1.5 sm:gap-2 flex-shrink-0">
                         <button
                           onClick={() => handleResetPassword(u)}
                           title={t('admin.resetPassword')}
                           aria-label={t('admin.resetPassword')}
-                          className="p-2 rounded-md border border-gray-300 text-gray-600 hover:bg-gray-50 transition"
+                          className="btn-icon"
                         >
                           <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.7} d="M15.75 5.25a3 3 0 013 3m3 0a6 6 0 01-7.029 5.912c-.563-.097-1.159.026-1.563.43L10.5 17.25H8.25v2.25H6v2.25H2.25v-3.128c0-.398.158-.78.44-1.06l5.518-5.518c.404-.404.527-1 .43-1.563A6 6 0 1121.75 8.25z" />
@@ -335,7 +335,7 @@ export const AdminPage = ({ onBack }: { onBack: () => void }) => {
                           disabled={u.id === user?.id && u.isAdmin}
                           title={u.isAdmin ? t('admin.revokeAdmin') : t('admin.grantAdmin')}
                           aria-label={u.isAdmin ? t('admin.revokeAdmin') : t('admin.grantAdmin')}
-                          className={`p-2 rounded-md border transition disabled:opacity-40 disabled:cursor-not-allowed ${u.isAdmin ? 'bg-amber-100 text-amber-700 border-amber-200' : 'border-gray-300 text-gray-600 hover:bg-gray-50'}`}
+                          className={`btn-icon ${u.isAdmin ? 'bg-blush text-wine' : ''}`}
                         >
                           <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
@@ -346,7 +346,7 @@ export const AdminPage = ({ onBack }: { onBack: () => void }) => {
                           disabled={u.id === user?.id}
                           title={u.id === user?.id ? t('admin.cannotDeleteSelf') : t('admin.delete')}
                           aria-label={t('admin.delete')}
-                          className="p-2 rounded-md border border-red-200 text-red-600 hover:bg-red-50 transition disabled:opacity-40 disabled:cursor-not-allowed"
+                          className="btn-icon hover:text-wine"
                         >
                           <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
@@ -364,19 +364,19 @@ export const AdminPage = ({ onBack }: { onBack: () => void }) => {
 
       {/* Generated password reveal */}
       {reveal && (
-        <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-lg shadow-xl max-w-md w-full p-5">
-            <h3 className="text-lg font-bold text-gray-900 mb-1">
+        <div className="fixed inset-0 bg-ink/50 flex items-center justify-center z-50 p-4">
+          <div className="w-full max-w-md rounded-3xl bg-white p-6 shadow-xl">
+            <h3 className="mb-1 text-2xl font-semibold">
               {t('admin.passwordFor', { username: reveal.username })}
             </h3>
-            <p className="text-sm text-gray-600 mb-3">{t('admin.passwordHint')}</p>
+            <p className="mb-3 text-mauve">{t('admin.passwordHint')}</p>
             <div className="flex items-center gap-2 mb-4">
-              <code className="flex-1 px-3 py-2 bg-gray-100 rounded font-mono text-sm text-gray-900 break-all select-all">
+              <code className="flex-1 rounded-xl bg-petal px-3 py-2.5 font-mono text-sm break-all select-all">
                 {reveal.password}
               </code>
               <button
                 onClick={copyPassword}
-                className="px-3 py-2 bg-[#D97B8A] text-white rounded-md text-sm font-medium hover:opacity-90 transition whitespace-nowrap"
+                className="btn-primary"
               >
                 {copied ? t('admin.copied') : t('admin.copy')}
               </button>
@@ -384,7 +384,7 @@ export const AdminPage = ({ onBack }: { onBack: () => void }) => {
             <div className="flex justify-end">
               <button
                 onClick={() => setReveal(null)}
-                className="px-4 py-2 border border-gray-300 rounded-md text-sm hover:bg-gray-50 transition"
+                className="btn-secondary"
               >
                 {t('admin.close')}
               </button>

@@ -70,8 +70,10 @@ Create a web application for organizing a wedding.
 
 #### Subtask Display Rules
 - Subtasks are displayed in a user-defined manual order (see Ordering & Drag-and-Drop)
-- Past-due subtasks (date already passed) are shown with reduced opacity to indicate they are overdue
-- Color-coded progress bars indicate completion status (red → orange → yellow → lime → green)
+- Late subtasks (deadline day over and progress below 100%, see `isLate` in
+  `client/src/utils/format.ts`) show "En retard" with their date in the accent color
+- Progress uses a single color: a small ring in front of each subtask (a check mark
+  at 100%) and bars for tasks and categories. Red tones are kept for lateness
 
 ## Ordering & Drag-and-Drop
 - Categories, tasks, and subtasks each have an integer `position` column and are
@@ -176,6 +178,21 @@ category) switch what the dashboard shows:
 
 ## Responsive Design
 The application must be usable on mobile and computer.
+
+## Visual Design ("Alliances")
+- Colors are named tokens in `client/tailwind.config.js` (`blush`, `petal`, `hush`,
+  `track`, `rose`, `wine`, `mauve`, `ink`); use them instead of raw hex values.
+  `rose` is decorative only (too light for text)
+- Shared classes live in `client/src/index.css`: `btn-primary`, `btn-secondary`,
+  `btn-header`, `btn-icon`, `field`, `field-label`, `form-error`
+- Fonts are Outfit (titles) and Figtree (text), self-hosted via `@fontsource-variable`
+- The header shows two interlocked rings (`WeddingRings.tsx`): overall progress and
+  total budget. Below it, the search toolbar sticks to the top on scroll and then
+  also shows the progress and budget (from the `sm` breakpoint up)
+- Icons come from `Icon.tsx`. With a mouse, a subtask's actions appear on hover or
+  focus (Tailwind `mouse:` variant); on touch devices they are always visible
+- Amounts and dates are formatted per language with `client/src/utils/format.ts`
+- Categories are collapsed by default, tasks are expanded by default
 
 ## UI Layout
 
