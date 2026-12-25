@@ -6,15 +6,16 @@ import type { CategoryDTO } from '@wedding-planner/shared';
 import { CategoryCard } from './CategoryCard';
 import { CategoryFormModal } from './CategoryFormModal';
 import { SortableList } from './SortableList';
+import { HeaderMenu, type HeaderMenuItem } from './HeaderMenu';
 import { Icon } from './Icon';
 import { ProgressBar } from './ProgressBar';
 import { WeddingRings } from './WeddingRings';
 import { SubtaskSearch } from './SubtaskSearch';
-import { ThemeToggle } from './ThemeToggle';
 import { TodoListView } from './TodoListView';
 import { NavigationProvider } from '../contexts/NavigationContext';
 import { BudgetContext, SPENDING_MASK } from '../contexts/BudgetContext';
 import { exportToExcel } from '../utils/exportToExcel';
+import { useTheme } from '../theme/ThemeContext';
 import { formatPrice, isLate } from '../utils/format';
 
 interface DashboardProps {
@@ -24,6 +25,7 @@ interface DashboardProps {
 export const Dashboard = ({ onOpenAdmin }: DashboardProps) => {
   const { user, logout } = useAuth();
   const { t, language } = useTranslation();
+  const { theme, toggleTheme } = useTheme();
   const [categories, setCategories] = useState<CategoryDTO[]>([]);
   const [loading, setLoading] = useState(true);
   const [showCategoryModal, setShowCategoryModal] = useState(false);
@@ -157,7 +159,39 @@ export const Dashboard = ({ onOpenAdmin }: DashboardProps) => {
     );
   }
 
-  const spendingLabel = showSpending ? t('dashboard.hideSpending') : t('dashboard.showSpending');
+  const menuItems: HeaderMenuItem[] = [];
+  if (categories.length > 0) {
+    menuItems.push(
+      {
+        icon: 'list',
+        label: t('dashboard.todoListButton'),
+        onClick: () => setShowTodoList((v) => !v),
+        active: showTodoList,
+      },
+      {
+        icon: showSpending ? 'eyeOff' : 'eye',
+        label: showSpending ? t('dashboard.hideSpending') : t('dashboard.showSpending'),
+        onClick: () => setShowSpending((v) => !v),
+        keepOpen: true,
+      },
+      {
+        icon: 'download',
+        label: exporting ? t('export.exporting') : t('export.button'),
+        onClick: handleExport,
+        disabled: exporting,
+      }
+    );
+  }
+  menuItems.push({
+    icon: theme === 'dark' ? 'sun' : 'moon',
+    label: theme === 'dark' ? t('common.lightTheme') : t('common.darkTheme'),
+    onClick: toggleTheme,
+    keepOpen: true,
+  });
+  if (user?.isAdmin && onOpenAdmin) {
+    menuItems.push({ icon: 'gear', label: t('admin.title'), onClick: onOpenAdmin });
+  }
+  menuItems.push({ icon: 'logout', label: t('dashboard.logout'), onClick: logout });
 
   return (
     <NavigationProvider>
@@ -165,71 +199,15 @@ export const Dashboard = ({ onOpenAdmin }: DashboardProps) => {
     <div className="min-h-screen bg-page">
       <header className="bg-blush">
         <div className="mx-auto max-w-6xl px-4 pb-3 pt-4 sm:px-6 lg:px-8 lg:pb-8">
-          <div className="flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-center justify-between gap-3">
             <p className="min-w-0 truncate text-sm text-mauve sm:text-base">
               <span className="font-semibold text-ink">{user?.username}</span>
               {user?.weddingName ? ` · ${user.weddingName}` : ''}
             </p>
-            <div className="flex flex-shrink-0 items-center justify-between gap-1.5 sm:justify-end sm:gap-2">
-              {categories.length > 0 && (
-                <>
-                  <button
-                    onClick={() => setShowTodoList((v) => !v)}
-                    aria-pressed={showTodoList}
-                    className={`btn px-3 font-medium lg:px-4 ${showTodoList ? 'bg-ink text-page' : 'bg-card text-ink hover:bg-petal'}`}
-                    title={t('dashboard.todoListButton')}
-                    aria-label={t('dashboard.todoListButton')}
-                  >
-                    <Icon name="list" />
-                    <span className="hidden lg:inline">{t('dashboard.todoListButton')}</span>
-                  </button>
-                  <button
-                    onClick={() => setShowSpending((v) => !v)}
-                    aria-pressed={!showSpending}
-                    className="btn-header px-3 lg:px-4"
-                    title={spendingLabel}
-                    aria-label={spendingLabel}
-                  >
-                    <Icon name={showSpending ? 'eye' : 'eyeOff'} />
-                    <span className="hidden lg:inline">{spendingLabel}</span>
-                  </button>
-                  <button
-                    onClick={handleExport}
-                    disabled={exporting}
-                    className="btn-header px-3 lg:px-4"
-                    title={t('export.button')}
-                    aria-label={t('export.button')}
-                  >
-                    <Icon name="download" />
-                    <span className="hidden lg:inline">
-                      {exporting ? t('export.exporting') : t('export.button')}
-                    </span>
-                  </button>
-                </>
-              )}
-              <ThemeToggle />
-              {user?.isAdmin && onOpenAdmin && (
-                <button
-                  onClick={onOpenAdmin}
-                  className="btn-header px-3"
-                  title={t('admin.title')}
-                  aria-label={t('admin.title')}
-                >
-                  <Icon name="gear" />
-                </button>
-              )}
-              <button
-                onClick={logout}
-                className="btn-header px-3"
-                title={t('dashboard.logout')}
-                aria-label={t('dashboard.logout')}
-              >
-                <Icon name="logout" />
-              </button>
-            </div>
+            <HeaderMenu items={menuItems} />
           </div>
 
-          <div className="mt-1 sm:mt-5 lg:mt-4 lg:flex lg:gap-14">
+          <div className="mt-3 lg:mt-4 lg:flex lg:gap-14">
             {/* On desktop the bottom padding leaves room for the toolbar, which is pulled
                 up beside the rings (it lives outside the header so it can stay sticky). */}
             <div className={`lg:flex lg:flex-1 lg:flex-col ${hasToolbar ? 'lg:justify-end lg:pb-[100px]' : 'lg:justify-center'}`}>

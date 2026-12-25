@@ -22,7 +22,7 @@ Create a web application for organizing a wedding.
 - Each `User` has `weddingId` (the wedding it works in) and `isAdmin`. Every data
   API is scoped to the caller's `weddingId` (see `server/src/utils/scope.ts` for
   the ownership guards on mutations); a user only ever sees/edits their wedding
-- **Admins** get an admin page (gear icon in the header, `client/src/components/
+- **Admins** get an admin page (from the header menu, `client/src/components/
   AdminPage.tsx`) but have **no** extra power inside a project. From it they can:
   create/rename/delete weddings, create/delete accounts, reset passwords, and
   grant/revoke admin. An admin stays tied to their own wedding (set in the DB);
@@ -89,7 +89,7 @@ Create a web application for organizing a wedding.
 The overall progress of the wedding will be represented by the weighted average of all entered subtasks.
 
 ## Data Export
-- An "Export" button in the dashboard header generates an Excel (.xlsx) workbook
+- An "Export" entry in the header menu generates an Excel (.xlsx) workbook
   from the currently loaded data (client-side, no extra API call)
 - Implemented in `client/src/utils/exportToExcel.ts` using `exceljs`, which is
   lazy-loaded via dynamic `import()` so it stays out of the initial bundle
@@ -134,7 +134,7 @@ The overall progress of the wedding will be represented by the weighted average 
 - Strings localized via the i18n `search` namespace
 
 ## Hide Spending
-- A header button (eye icon, next to the "Todo list" button) toggles whether
+- An entry of the header menu (eye icon) toggles whether
   euro amounts are shown. When off, every euro figure — the header total budget,
   each category total, each task total, and each subtask price — is replaced by a
   `•••` mask (`SPENDING_MASK`); progress figures are unaffected
@@ -144,7 +144,7 @@ The overall progress of the wedding will be represented by the weighted average 
 - Labels localized via the i18n `dashboard.hideSpending` / `dashboard.showSpending`
 
 ## View Modes (Remaining & Todo list)
-Two header controls (shown above the search bar when there is at least one
+Two controls (one in the search toolbar, one in the header menu, when there is at least one
 category) switch what the dashboard shows:
 
 ### Remaining only
@@ -166,7 +166,7 @@ category) switch what the dashboard shows:
   (`subtaskApi.setTodo`)
 - The toggle is optimistic: every click flips it at once, and `SubtaskItem` sends
   requests one at a time until the server has the last requested state
-- A "Todo list" header button opens `TodoListView` (a separate view, with a
+- A "Todo list" entry in the header menu opens `TodoListView` (a separate view, with a
   "Back" control) listing only flagged subtasks as a checklist — no comments,
   sorted by deadline (soonest first, undated last), each row showing the
   `Category › Task` breadcrumb, deadline, and progress
@@ -187,8 +187,13 @@ The application must be usable on mobile and computer.
   `bg-card`, `text-ink`, `bg-wine`, `text-on-wine`...); never use raw hex values nor
   `white`/`black` classes. `rose` is decorative only. The Excel export uses the day
   palette
-- Day/night toggle (`ThemeToggle.tsx`) in the dashboard, admin and login headers. The
-  theme follows the device setting until the user picks one; the choice is then kept
+- The dashboard header has a single button (three lines, `HeaderMenu.tsx`) that unfolds
+  every action: todo list, hide amounts, export, day/night theme, administration (admins)
+  and logout. It folds on a second click, a click elsewhere or Escape; the amounts and
+  theme toggles leave it open. New header actions go in the `menuItems` of `Dashboard`
+- Day/night toggle in that menu, and as a button (`ThemeToggle.tsx`) on the admin and
+  login screens. The theme
+  follows the device setting until the user picks one; the choice is then kept
   in `localStorage` under `theme`. `ThemeProvider` sets the `dark` class on `<html>`,
   and an inline script in `index.html` does it before first paint
 - Shared classes live in `client/src/index.css`: `btn-primary`, `btn-secondary`,
