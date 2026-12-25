@@ -202,9 +202,9 @@ export const SubtaskSearch = ({ categories }: SubtaskSearchProps) => {
   const showDropdown = open && query.trim() !== '';
 
   return (
-    <div ref={containerRef} className="relative mt-4">
+    <div ref={containerRef} className="relative min-w-0 flex-1">
       <div className="relative">
-        <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
+        <span className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-mauve">
           <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-4.35-4.35M11 19a8 8 0 100-16 8 8 0 000 16z" />
           </svg>
@@ -221,8 +221,8 @@ export const SubtaskSearch = ({ categories }: SubtaskSearchProps) => {
           onKeyDown={onKeyDown}
           placeholder={t('search.placeholder')}
           aria-label={t('search.placeholder')}
-          // text-base (16px) on mobile stops iOS Safari from auto-zooming on focus; text-sm on desktop.
-          className="w-full pl-9 pr-9 py-2 rounded-md bg-white/95 text-base sm:text-sm text-gray-800 placeholder-gray-400 shadow-sm focus:outline-none focus:ring-2 focus:ring-white"
+          // text-base (16px) stops iOS Safari from auto-zooming on focus.
+          className="h-[52px] w-full truncate rounded-xl bg-card pl-11 pr-10 text-base text-ink placeholder:text-mauve focus:outline-none focus:ring-2 focus:ring-wine"
           role="combobox"
           aria-expanded={showDropdown}
           aria-controls="subtask-search-listbox"
@@ -234,7 +234,7 @@ export const SubtaskSearch = ({ categories }: SubtaskSearchProps) => {
               setQuery('');
               setOpen(false);
             }}
-            className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-gray-400 hover:text-gray-600"
+            className="absolute right-1.5 top-1/2 -translate-y-1/2 p-2 text-mauve hover:text-ink"
             title={t('search.clear')}
           >
             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -248,10 +248,10 @@ export const SubtaskSearch = ({ categories }: SubtaskSearchProps) => {
         <div
           id="subtask-search-listbox"
           role="listbox"
-          className="absolute z-30 mt-1 w-full max-h-80 overflow-y-auto rounded-md bg-white shadow-lg ring-1 ring-black/5"
+          className="absolute z-30 mt-1 w-full max-h-80 overflow-y-auto min-w-[min(20rem,calc(100vw-2rem))] rounded-xl bg-card shadow-xl ring-1 ring-hush"
         >
           {results.length === 0 ? (
-            <div className="px-3 py-3 text-sm text-gray-500">{t('search.noResults')}</div>
+            <div className="px-3 py-3 text-sm text-mauve">{t('search.noResults')}</div>
           ) : (
             results.map((entry, i) => (
               <button
@@ -265,20 +265,20 @@ export const SubtaskSearch = ({ categories }: SubtaskSearchProps) => {
                   select(entry);
                 }}
                 onMouseEnter={() => setActiveIndex(i)}
-                className={`block w-full text-left px-3 py-2 border-b border-gray-100 last:border-0 ${
-                  i === activeIndex ? 'bg-[#F5E6E8]' : 'hover:bg-gray-50'
+                className={`block w-full text-left px-3 py-2 border-b border-hush last:border-0 ${
+                  i === activeIndex ? 'bg-blush' : 'hover:bg-petal'
                 }`}
               >
                 <div className="flex items-baseline justify-between gap-2">
-                  <span className="text-sm font-medium text-gray-900 truncate">{entry.title}</span>
+                  <span className="text-[15px] font-semibold text-ink truncate">{entry.title}</span>
                   {entry.date && (
-                    <span className="text-xs text-gray-400 whitespace-nowrap flex-shrink-0">
+                    <span className="text-sm text-mauve whitespace-nowrap flex-shrink-0">
                       {entry.date.toLocaleDateString(locale)}
                     </span>
                   )}
                 </div>
-                <div className="text-xs text-gray-500 truncate">
-                  {entry.categoryName} <span className="text-gray-400">›</span> {entry.taskTitle}
+                <div className="text-sm text-mauve truncate">
+                  {entry.categoryName} › {entry.taskTitle}
                 </div>
               </button>
             ))

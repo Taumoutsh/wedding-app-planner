@@ -25,12 +25,12 @@ export const ConfirmDialog = ({
   const defaultCancelText = cancelText || t('confirmDialog.cancel');
   return (
     <Modal isOpen={isOpen} onClose={onClose} title={title}>
-      <p className="text-gray-600 mb-6">{message}</p>
+      <p className="mb-6 text-mauve">{message}</p>
 
       <div className="flex justify-end gap-2">
         <button
           onClick={onClose}
-          className="px-4 py-2 border border-gray-300 rounded-md hover:bg-gray-50 transition"
+          className="btn-secondary"
         >
           {defaultCancelText}
         </button>
@@ -39,7 +39,7 @@ export const ConfirmDialog = ({
             onConfirm();
             onClose();
           }}
-          className="px-4 py-2 bg-red-500 text-white rounded-md hover:bg-red-600 transition"
+          className="btn-primary"
         >
           {defaultConfirmText}
         </button>

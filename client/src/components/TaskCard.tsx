@@ -9,6 +9,9 @@ import { SortableList, DragHandle, type DragHandleProps } from './SortableList';
 import { useTranslation } from '../i18n/useTranslation';
 import { useNavigation } from '../contexts/NavigationContext';
 import { useBudget, SPENDING_MASK } from '../contexts/BudgetContext';
+import { Icon } from './Icon';
+import { ProgressBar } from './ProgressBar';
+import { formatPrice } from '../utils/format';
 
 interface TaskCardProps {
   task: TaskDTO;
@@ -20,13 +23,13 @@ interface TaskCardProps {
 }
 
 export const TaskCard = ({ task, onUpdate, dragHandle, sortable = true }: TaskCardProps) => {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const { target } = useNavigation();
   const { showSpending } = useBudget();
   const [showEditModal, setShowEditModal] = useState(false);
   const [showSubtaskModal, setShowSubtaskModal] = useState(false);
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
-  const [isExpanded, setIsExpanded] = useState(false); // Default to collapsed
+  const [isExpanded, setIsExpanded] = useState(true); // Default to expanded
   const [subtasks, setSubtasks] = useState<SubtaskDTO[]>(task.subtasks ?? []);
 
   // Expand automatically when a search result points to a subtask in this task.
@@ -66,9 +69,6 @@ export const TaskCard = ({ task, onUpdate, dragHandle, sortable = true }: TaskCa
 
     if (cookieValue !== undefined) {
       setIsExpanded(cookieValue === 'true');
-    } else {
-      // Initialize cookie with default collapsed state (false)
-      document.cookie = `${cookieName}=false; path=/; max-age=31536000`; // 1 year
     }
   }, [task.id]);
 
@@ -89,91 +89,36 @@ export const TaskCard = ({ task, onUpdate, dragHandle, sortable = true }: TaskCa
     }
   };
 
-  const getProgressColor = (percentage: number) => {
-    if (percentage === 0) return 'bg-gray-300';
-    if (percentage < 25) return 'bg-red-500';
-    if (percentage < 50) return 'bg-orange-500';
-    if (percentage < 75) return 'bg-yellow-500';
-    if (percentage < 100) return 'bg-lime-500';
-    return 'bg-green-500';
-  };
-
   return (
     <>
-      <div className="border border-gray-200 rounded-lg overflow-hidden hover:shadow-md transition">
-        <div className="p-2 sm:p-4 hover:bg-gray-50 transition">
-          <div className="flex justify-between items-start gap-2 mb-2">
-            <DragHandle handle={dragHandle} className="p-0.5 mt-0.5 text-gray-400 hover:text-gray-600" />
-            <button
-              onClick={toggleExpanded}
-              className="flex-1 flex items-start gap-2 text-left"
-              title={isExpanded ? t('taskCard.collapse') : t('taskCard.expand')}
-            >
-              <div className="p-0.5 text-gray-600 flex-shrink-0 mt-0.5">
-                <svg
-                  className={`w-4 h-4 transition-transform duration-200 ${isExpanded ? '' : '-rotate-90'}`}
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 14l-7 7m0 0l-7-7m7 7V3" />
-                </svg>
-              </div>
-              <div className="flex-1">
-                <h3 className="text-lg font-semibold text-gray-900">{task.title}</h3>
-                {task.comment && (
-                  <p className="text-sm text-gray-600 mt-1">{task.comment}</p>
-                )}
-              </div>
-            </button>
-
-            <div className="flex gap-1 ml-2 flex-shrink-0">
-              <button
-                onClick={() => setShowEditModal(true)}
-                className="p-1.5 text-gray-500 hover:text-gray-700 hover:bg-gray-100 rounded transition"
-                title={t('taskCard.editTask')}
-              >
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-                </svg>
-              </button>
-              <button
-                onClick={() => setShowDeleteDialog(true)}
-                className="p-1.5 text-gray-500 hover:text-red-600 hover:bg-gray-100 rounded transition"
-                title={t('taskCard.deleteTask')}
-              >
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                </svg>
-              </button>
-            </div>
-          </div>
-
-          {/* Progress bar and budget - always visible in header */}
-          <div className="flex items-center gap-2 flex-wrap mt-2">
-            <div className="flex items-center gap-2 flex-shrink-0">
-              <div className="w-[80px] bg-gray-200 rounded-full h-2">
-                <div
-                  className={`h-2 rounded-full transition-all duration-300 ${getProgressColor(task.averageProgress)}`}
-                  style={{ width: `${task.averageProgress}%` }}
-                />
-              </div>
-              <span className="text-xs font-semibold text-gray-700 whitespace-nowrap">
-                {task.averageProgress.toFixed(0)}%
+      <article className="rounded-[20px] bg-petal p-4 sm:p-5">
+        <div className="flex items-start gap-1">
+          <DragHandle handle={dragHandle} className="-ml-1.5 h-7 w-6 text-mauve/60 hover:text-ink" />
+          <button
+            onClick={toggleExpanded}
+            aria-expanded={isExpanded}
+            className="flex min-w-0 flex-1 items-start gap-2 text-left"
+            title={isExpanded ? t('taskCard.collapse') : t('taskCard.expand')}
+          >
+            <Icon
+              name="chevron"
+              className={`mt-1 h-5 w-5 text-mauve transition-transform duration-200 ${isExpanded ? 'rotate-90' : ''}`}
+            />
+            <span className="min-w-0 flex-1">
+              <h3 className="break-words text-lg font-semibold leading-snug sm:text-xl">{task.title}</h3>
+              {task.comment && <span className="block text-[15px] text-mauve">{task.comment}</span>}
+            </span>
+            <span className="ml-1 flex-shrink-0 whitespace-nowrap pt-0.5 text-right">
+              <span className="block font-semibold">{task.averageProgress.toFixed(0)} %</span>
+              <span className="block text-[15px] text-mauve">
+                {showSpending ? formatPrice(task.totalPrice || 0, language) : SPENDING_MASK}
               </span>
-            </div>
-            <div className="w-px h-5 bg-gray-300"></div>
-            <div className="flex items-center gap-1.5 text-xs whitespace-nowrap">
-              <span className="text-gray-500">💰</span>
-              <span className="font-semibold text-gray-800">
-                {showSpending ? `${(task.totalPrice || 0).toFixed(2)}€` : SPENDING_MASK}
-              </span>
-            </div>
-          </div>
+            </span>
+          </button>
         </div>
 
-        {isExpanded && (
-          <div className="border-t border-gray-200 p-2 sm:p-4">
+        {isExpanded ? (
+          <div className="mt-3.5">
             {subtasks.length > 0 ? (
               sortable ? (
                 <SortableList
@@ -194,18 +139,40 @@ export const TaskCard = ({ task, onUpdate, dragHandle, sortable = true }: TaskCa
                 </div>
               )
             ) : (
-              <p className="text-xs text-gray-500 text-center py-2">{t('taskCard.noSubtasks')}</p>
+              <p className="py-2 text-sm text-mauve">{t('taskCard.noSubtasks')}</p>
             )}
 
-            <button
-              onClick={() => setShowSubtaskModal(true)}
-              className="w-full mt-3 px-3 py-1.5 border border-dashed border-gray-300 text-gray-600 rounded text-sm hover:border-[#D97B8A] hover:text-[#D97B8A] transition"
-            >
-              {t('taskCard.addSubtask')}
-            </button>
+            <div className="-mb-2 mt-2 flex items-center justify-between gap-2">
+              <button
+                onClick={() => setShowSubtaskModal(true)}
+                className="min-h-[44px] text-left font-semibold text-wine hover:text-wine-strong"
+              >
+                {t('taskCard.addSubtask')}
+              </button>
+              <div className="-mr-2 flex">
+                <button
+                  onClick={() => setShowEditModal(true)}
+                  className="btn-icon"
+                  title={t('taskCard.editTask')}
+                  aria-label={t('taskCard.editTask')}
+                >
+                  <Icon name="edit" className="h-[18px] w-[18px]" />
+                </button>
+                <button
+                  onClick={() => setShowDeleteDialog(true)}
+                  className="btn-icon hover:text-wine"
+                  title={t('taskCard.deleteTask')}
+                  aria-label={t('taskCard.deleteTask')}
+                >
+                  <Icon name="trash" className="h-[18px] w-[18px]" />
+                </button>
+              </div>
+            </div>
           </div>
+        ) : (
+          <ProgressBar percentage={task.averageProgress} className="mt-3" />
         )}
-      </div>
+      </article>
 
       <TaskFormModal
         isOpen={showEditModal}

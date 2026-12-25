@@ -60,13 +60,13 @@ export const CategoryFormModal = ({
     >
       <form onSubmit={handleSubmit}>
         {error && (
-          <div className="bg-red-50 border border-red-200 text-red-700 px-3 py-2 rounded mb-4 text-sm">
+          <div className="form-error mb-4">
             {error}
           </div>
         )}
 
         <div className="mb-4">
-          <label htmlFor="name" className="block text-sm font-medium text-gray-700 mb-1">
+          <label htmlFor="name" className="field-label">
             {t('categoryFormModal.categoryName')}
           </label>
           <input
@@ -74,7 +74,7 @@ export const CategoryFormModal = ({
             type="text"
             value={name}
             onChange={(e) => setName(e.target.value)}
-            className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#D97B8A]"
+            className="field"
             required
             autoFocus
           />
@@ -84,14 +84,14 @@ export const CategoryFormModal = ({
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 border border-gray-300 rounded-md hover:bg-gray-50 transition"
+            className="btn-secondary"
             disabled={loading}
           >
             {t('categoryFormModal.cancel')}
           </button>
           <button
             type="submit"
-            className="px-4 py-2 bg-[#D97B8A] text-white rounded-md hover:opacity-90 transition disabled:opacity-50 disabled:cursor-not-allowed"
+            className="btn-primary"
             disabled={loading}
           >
             {loading ? t('categoryFormModal.saving') : category ? t('categoryFormModal.update') : t('categoryFormModal.create')}

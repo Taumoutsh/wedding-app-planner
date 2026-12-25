@@ -3,11 +3,13 @@ export const translations = {
     // Common / shared
     common: {
       dragToReorder: 'Drag to reorder',
+      darkTheme: 'Switch to night theme',
+      lightTheme: 'Switch to day theme',
     },
 
     // LoginForm
     loginForm: {
-      heading: 'Mariage Tomarea 💍',
+      heading: 'Mariage Tomarea',
       username: 'Username',
       password: 'Password',
       signingIn: 'Signing in...',
@@ -17,11 +19,15 @@ export const translations = {
 
     // Dashboard
     dashboard: {
-      heading: 'Mariage Tomarea 💍',
+      heading: 'Mariage Tomarea',
       welcome: 'Welcome, {username}',
       logout: 'Logout',
-      overallProgress: 'Overall Progress:',
-      totalBudget: 'Total Budget:',
+      menu: 'Settings',
+      progressCaption: 'complete',
+      budgetCaption: 'budget',
+      doneSummary: '{done} of {total} subtasks done.',
+      lateOne: '1 is overdue.',
+      lateMany: '{count} are overdue.',
       addCategory: '+ Add Category',
       addCategoryMobile: 'Category',
       loading: 'Loading...',
@@ -37,6 +43,8 @@ export const translations = {
 
     // CategoryCard
     categoryCard: {
+      openCount: '{count} to do',
+      allDone: 'Done',
       expand: 'Expand category',
       collapse: 'Collapse category',
       editCategory: 'Edit category',
@@ -107,6 +115,8 @@ export const translations = {
 
     // SubtaskItem
     subtaskItem: {
+      late: 'Overdue',
+      weight: 'weight {weight}',
       editSubtask: 'Edit subtask',
       deleteSubtask: 'Delete subtask',
       addToTodo: 'Add to todo list',
@@ -209,11 +219,13 @@ export const translations = {
     // Common / shared
     common: {
       dragToReorder: 'Glisser pour réordonner',
+      darkTheme: 'Passer en thème nuit',
+      lightTheme: 'Passer en thème jour',
     },
 
     // LoginForm
     loginForm: {
-      heading: 'Mariage Tomarea 💍',
+      heading: 'Mariage Tomarea',
       username: 'Nom d\'utilisateur',
       password: 'Mot de passe',
       signingIn: 'Connexion en cours...',
@@ -223,11 +235,15 @@ export const translations = {
 
     // Dashboard
     dashboard: {
-      heading: 'Mariage Tomarea 💍',
+      heading: 'Mariage Tomarea',
       welcome: 'Bienvenue, {username}',
       logout: 'Déconnexion',
-      overallProgress: 'Progression globale :',
-      totalBudget: 'Budget total :',
+      menu: 'Paramètres',
+      progressCaption: 'd’avancement',
+      budgetCaption: 'de budget',
+      doneSummary: '{done} sous-tâches terminées sur {total}.',
+      lateOne: '1 est en retard.',
+      lateMany: '{count} sont en retard.',
       addCategory: '+ Ajouter une catégorie',
       addCategoryMobile: '+ Catégorie',
       loading: 'Chargement...',
@@ -243,6 +259,8 @@ export const translations = {
 
     // CategoryCard
     categoryCard: {
+      openCount: '{count} à faire',
+      allDone: 'Terminé',
       expand: 'Déplier la catégorie',
       collapse: 'Replier la catégorie',
       editCategory: 'Modifier la catégorie',
@@ -313,6 +331,8 @@ export const translations = {
 
     // SubtaskItem
     subtaskItem: {
+      late: 'En retard',
+      weight: 'poids {weight}',
       editSubtask: 'Modifier la sous-tâche',
       deleteSubtask: 'Supprimer la sous-tâche',
       addToTodo: 'Ajouter à la liste de tâches',

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { authApi } from '../services/api';
 import { useAuth } from '../contexts/AuthContext';
 import { useTranslation } from '../i18n/useTranslation';
+import { ThemeToggle } from './ThemeToggle';
 
 export const LoginForm = () => {
   const [username, setUsername] = useState('');
@@ -27,21 +28,28 @@ export const LoginForm = () => {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-[#E8B4A1] via-[#E8A89B] to-[#D97B8A] px-4">
-      <div className="bg-white p-8 rounded-lg shadow-lg w-full max-w-md">
-        <h1 className="text-3xl font-bold text-center mb-6 text-gray-800">
+    <div className="min-h-screen flex items-center justify-center bg-blush px-4 py-20">
+      <ThemeToggle className="absolute right-4 top-4" />
+      <div className="w-full max-w-md rounded-3xl bg-card p-6 sm:p-9">
+        <svg viewBox="0 0 64 42" className="mx-auto mb-5 h-20" fill="none" strokeWidth={4} aria-hidden="true">
+          <circle cx="22" cy="21" r="17" className="stroke-wine" />
+          <circle cx="42" cy="21" r="17" className="stroke-card" strokeWidth={7} />
+          <circle cx="42" cy="21" r="17" className="stroke-rose" />
+          <path d="M22 4a17 17 0 0117 17" className="stroke-wine" />
+        </svg>
+        <h1 className="mb-7 text-center text-3xl font-semibold tracking-tight">
           {t('loginForm.heading')}
         </h1>
 
         <form onSubmit={handleSubmit} className="space-y-4">
           {error && (
-            <div className="bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded">
+            <div className="form-error">
               {error}
             </div>
           )}
 
           <div>
-            <label htmlFor="username" className="block text-sm font-medium text-gray-700 mb-1">
+            <label htmlFor="username" className="field-label">
               {t('loginForm.username')}
             </label>
             <input
@@ -49,14 +57,14 @@ export const LoginForm = () => {
               type="text"
               value={username}
               onChange={(e) => setUsername(e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#D97B8A]"
+              className="field"
               required
               autoFocus
             />
           </div>
 
           <div>
-            <label htmlFor="password" className="block text-sm font-medium text-gray-700 mb-1">
+            <label htmlFor="password" className="field-label">
               {t('loginForm.password')}
             </label>
             <input
@@ -64,7 +72,7 @@ export const LoginForm = () => {
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#D97B8A]"
+              className="field"
               required
             />
           </div>
@@ -72,7 +80,7 @@ export const LoginForm = () => {
           <button
             type="submit"
             disabled={loading}
-            className="w-full bg-[#D97B8A] text-white py-2 px-4 rounded-md hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-[#D97B8A] focus:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed transition"
+            className="btn-primary min-h-[52px] w-full"
           >
             {loading ? t('loginForm.signingIn') : t('loginForm.signIn')}
           </button>

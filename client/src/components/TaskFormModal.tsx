@@ -66,13 +66,13 @@ export const TaskFormModal = ({
     >
       <form onSubmit={handleSubmit}>
         {error && (
-          <div className="bg-red-50 border border-red-200 text-red-700 px-3 py-2 rounded mb-4 text-sm">
+          <div className="form-error mb-4">
             {error}
           </div>
         )}
 
         <div className="mb-4">
-          <label htmlFor="title" className="block text-sm font-medium text-gray-700 mb-1">
+          <label htmlFor="title" className="field-label">
             {t('taskFormModal.taskTitle')}
           </label>
           <input
@@ -80,21 +80,21 @@ export const TaskFormModal = ({
             type="text"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
-            className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#D97B8A]"
+            className="field"
             required
             autoFocus
           />
         </div>
 
         <div className="mb-4">
-          <label htmlFor="comment" className="block text-sm font-medium text-gray-700 mb-1">
+          <label htmlFor="comment" className="field-label">
             {t('taskFormModal.comment')}
           </label>
           <textarea
             id="comment"
             value={comment}
             onChange={(e) => setComment(e.target.value)}
-            className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-[#D97B8A]"
+            className="field"
             rows={3}
           />
         </div>
@@ -103,14 +103,14 @@ export const TaskFormModal = ({
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 border border-gray-300 rounded-md hover:bg-gray-50 transition"
+            className="btn-secondary"
             disabled={loading}
           >
             {t('taskFormModal.cancel')}
           </button>
           <button
             type="submit"
-            className="px-4 py-2 bg-[#D97B8A] text-white rounded-md hover:opacity-90 transition disabled:opacity-50 disabled:cursor-not-allowed"
+            className="btn-primary"
             disabled={loading}
           >
             {loading ? t('taskFormModal.saving') : task ? t('taskFormModal.update') : t('taskFormModal.create')}

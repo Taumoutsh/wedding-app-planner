@@ -113,7 +113,7 @@ export function DragHandle({ handle, className }: { handle?: DragHandleProps; cl
       ref={handle.setActivatorNodeRef}
       {...handle.attributes}
       {...handle.listeners}
-      className={`cursor-grab active:cursor-grabbing touch-none flex-shrink-0 ${className ?? ''}`}
+      className={`inline-flex items-center justify-center cursor-grab active:cursor-grabbing touch-none flex-shrink-0 ${className ?? ''}`}
       title={t('common.dragToReorder')}
       aria-label={t('common.dragToReorder')}
     >

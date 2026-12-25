@@ -9,6 +9,9 @@ import { SortableList, DragHandle, type DragHandleProps } from './SortableList';
 import { useTranslation } from '../i18n/useTranslation';
 import { useNavigation } from '../contexts/NavigationContext';
 import { useBudget, SPENDING_MASK } from '../contexts/BudgetContext';
+import { Icon } from './Icon';
+import { ProgressBar } from './ProgressBar';
+import { formatPrice } from '../utils/format';
 
 interface CategoryCardProps {
   category: CategoryDTO;
@@ -20,7 +23,7 @@ interface CategoryCardProps {
 }
 
 export const CategoryCard = ({ category, onUpdate, dragHandle, sortable = true }: CategoryCardProps) => {
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const { target } = useNavigation();
   const { showSpending } = useBudget();
   const [showEditModal, setShowEditModal] = useState(false);
@@ -89,120 +92,98 @@ export const CategoryCard = ({ category, onUpdate, dragHandle, sortable = true }
     }
   };
 
+  const openCount = (category.tasks ?? [])
+    .flatMap((task) => task.subtasks ?? [])
+    .filter((subtask) => subtask.progressPercentage < 100).length;
+
+  const actions = (
+    <>
+      <button
+        onClick={() => setShowEditModal(true)}
+        className="btn-icon"
+        title={t('categoryCard.editCategory')}
+        aria-label={t('categoryCard.editCategory')}
+      >
+        <Icon name="edit" />
+      </button>
+      <button
+        onClick={() => setShowDeleteDialog(true)}
+        className="btn-icon hover:text-wine"
+        title={t('categoryCard.deleteCategory')}
+        aria-label={t('categoryCard.deleteCategory')}
+      >
+        <Icon name="trash" />
+      </button>
+    </>
+  );
+
   return (
     <>
-      <div className="bg-white rounded-lg shadow-md overflow-hidden">
-        <div className="bg-gradient-to-r from-[#D97B8A] to-[#E8B4A1] p-2 sm:p-4">
-          <div className="flex justify-between items-start">
-            <DragHandle handle={dragHandle} className="p-1 mt-0.5 text-white/80 hover:text-white" />
-            <button
-              onClick={toggleExpanded}
-              className="flex-1 flex items-start gap-1 sm:gap-3 hover:opacity-80 transition text-left"
-              title={isExpanded ? t('categoryCard.collapse') : t('categoryCard.expand')}
-            >
-              <div className="p-0.5 sm:p-1 text-white flex-shrink-0 mt-0.5">
-                <svg
-                  className={`w-4 h-4 sm:w-5 sm:h-5 transition-transform duration-200 ${isExpanded ? '' : '-rotate-90'}`}
-                  fill="none"
-                  stroke="currentColor"
-                  viewBox="0 0 24 24"
-                >
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 14l-7 7m0 0l-7-7m7 7V3" />
-                </svg>
-              </div>
-              <div className="flex-1">
-                <h2 className="text-xl sm:text-2xl font-bold text-white">
-                  {category.name}
-                </h2>
-                <div className="mt-3 flex items-center gap-2 flex-wrap">
-                  <div className="flex items-center gap-2 flex-shrink-0">
-                    <div className="w-[80px] bg-white/30 rounded-full h-2">
-                      <div
-                        className="bg-white h-2 rounded-full transition-all duration-300"
-                        style={{ width: `${category.averageProgress}%` }}
-                      />
-                    </div>
-                    <span className="text-xs sm:text-sm font-semibold text-white whitespace-nowrap">
-                      {category.averageProgress.toFixed(0)}%
-                    </span>
-                  </div>
-                  <div className="w-px h-5 bg-white/30"></div>
-                  <div className="flex items-center gap-1.5 text-xs sm:text-sm whitespace-nowrap">
-                    <span className="text-white/80">💰</span>
-                    <span className="font-semibold text-white">
-                      {showSpending ? `${(category.totalPrice || 0).toFixed(2)}€` : SPENDING_MASK}
-                    </span>
-                  </div>
-                </div>
-              </div>
-            </button>
-
-            <div className="flex gap-0.5 sm:gap-2 flex-shrink-0 -mr-1 sm:mr-0">
-              <button
-                onClick={() => setShowEditModal(true)}
-                className="p-1.5 sm:p-2 text-white hover:bg-white/20 rounded transition"
-                title={t('categoryCard.editCategory')}
-              >
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-                </svg>
-              </button>
-              <button
-                onClick={() => setShowDeleteDialog(true)}
-                className="p-1.5 sm:p-2 text-white hover:bg-white/20 rounded transition"
-                title={t('categoryCard.deleteCategory')}
-              >
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                </svg>
-              </button>
-            </div>
-          </div>
+      <section>
+        <div className="flex items-start gap-1 sm:items-center">
+          <DragHandle handle={dragHandle} className="mt-3.5 h-9 w-6 text-mauve/60 hover:text-ink sm:mt-0" />
+          <button
+            onClick={toggleExpanded}
+            aria-expanded={isExpanded}
+            className="flex min-h-[76px] min-w-0 flex-1 flex-wrap items-center gap-x-6 gap-y-2 py-3.5 text-left"
+            title={isExpanded ? t('categoryCard.collapse') : t('categoryCard.expand')}
+          >
+            <span className="flex w-full min-w-0 items-center gap-2 sm:w-auto sm:flex-1 sm:gap-3">
+              <Icon
+                name="chevron"
+                className={`h-5 w-5 transition-transform duration-200 ${isExpanded ? 'rotate-90' : ''}`}
+              />
+              <h2 className="min-w-0 flex-1 break-words text-xl font-semibold leading-tight sm:text-2xl">{category.name}</h2>
+              <span className="whitespace-nowrap font-semibold sm:hidden">
+                {showSpending ? formatPrice(category.totalPrice || 0, language) : SPENDING_MASK}
+              </span>
+            </span>
+            <span className="hidden w-24 text-mauve lg:block">
+              {openCount > 0 ? t('categoryCard.openCount', { count: String(openCount) }) : t('categoryCard.allDone')}
+            </span>
+            <span className="flex w-full items-center gap-3 pl-7 sm:w-52 sm:pl-0">
+              <ProgressBar percentage={category.averageProgress} className="flex-1" />
+              <span className="w-12 text-right font-semibold">{category.averageProgress.toFixed(0)} %</span>
+            </span>
+            <span className="hidden w-28 whitespace-nowrap text-right font-semibold sm:block">
+              {showSpending ? formatPrice(category.totalPrice || 0, language) : SPENDING_MASK}
+            </span>
+          </button>
+          <div className="hidden flex-shrink-0 sm:flex">{actions}</div>
         </div>
 
         {isExpanded && (
-          <div className="p-2 sm:p-4 border-t border-gray-200">
+          <div className="pb-7 pt-1">
             {!category.tasks || category.tasks.length === 0 ? (
-              <div className="text-center py-8">
-                <p className="text-gray-500 mb-3">{t('categoryCard.noTasks')}</p>
-                <button
-                  onClick={() => setShowTaskModal(true)}
-                  className="px-3 sm:px-4 py-2 bg-[#D97B8A] text-white rounded-md hover:opacity-90 transition text-sm"
-                >
-                  {t('categoryCard.addTask')}
-                </button>
-              </div>
-            ) : (
-              <>
-                {sortable ? (
-                  <SortableList
-                    items={tasks}
-                    getId={(task) => task.id}
-                    onReorder={handleReorderTasks}
-                    strategy="grid"
-                    className="grid grid-cols-1 lg:grid-cols-2 gap-2 sm:gap-4 mb-4"
-                    renderItem={(task, taskDragHandle) => (
-                      <TaskCard task={task} onUpdate={onUpdate} dragHandle={taskDragHandle} />
-                    )}
-                  />
-                ) : (
-                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-2 sm:gap-4 mb-4">
-                    {tasks.map((task) => (
-                      <TaskCard key={task.id} task={task} onUpdate={onUpdate} sortable={false} />
-                    ))}
-                  </div>
+              <p className="py-4 text-mauve">{t('categoryCard.noTasks')}</p>
+            ) : sortable ? (
+              <SortableList
+                items={tasks}
+                getId={(task) => task.id}
+                onReorder={handleReorderTasks}
+                strategy="grid"
+                className="grid grid-cols-1 items-start gap-4 md:grid-cols-2 lg:grid-cols-3"
+                renderItem={(task, taskDragHandle) => (
+                  <TaskCard task={task} onUpdate={onUpdate} dragHandle={taskDragHandle} />
                 )}
-                <button
-                  onClick={() => setShowTaskModal(true)}
-                  className="w-full px-3 sm:px-4 py-2 border-2 border-dashed border-gray-300 text-gray-600 rounded-md hover:border-[#D97B8A] hover:text-[#D97B8A] transition"
-                >
-                  {t('categoryCard.addTask')}
-                </button>
-              </>
+              />
+            ) : (
+              <div className="grid grid-cols-1 items-start gap-4 md:grid-cols-2 lg:grid-cols-3">
+                {tasks.map((task) => (
+                  <TaskCard key={task.id} task={task} onUpdate={onUpdate} sortable={false} />
+                ))}
+              </div>
             )}
+            <div className="mt-4 flex items-center justify-between gap-2">
+              <button onClick={() => setShowTaskModal(true)} className="btn-secondary">
+                {t('categoryCard.addTask')}
+              </button>
+              {/* On phones the header row has no room for these. */}
+              <div className="flex sm:hidden">{actions}</div>
+            </div>
           </div>
         )}
-      </div>
+      </section>
 
       <CategoryFormModal
         isOpen={showEditModal}

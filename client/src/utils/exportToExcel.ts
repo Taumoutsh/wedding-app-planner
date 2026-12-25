@@ -1,17 +1,21 @@
 import type ExcelJS from 'exceljs';
 import type { CategoryDTO, TaskDTO, SubtaskDTO } from '@wedding-planner/shared';
+import { palette } from '../theme/palette';
 
 type TFunc = (key: string, variables?: Record<string, string>) => string;
 
-// Palette aligned with the app header (pink/peach gradient).
+// The workbook always uses the day palette: it is read and printed on white.
+const day = palette.light;
+const argb = (hex: string) => `FF${hex.slice(1).toUpperCase()}`;
+
 const COLOR = {
-  category: 'FFD97B8A',
-  categoryText: 'FFFFFFFF',
-  task: 'FFF6DCD5',
-  subtotal: 'FFFBEEEA',
-  grandTotal: 'FFE8B4A1',
-  header: 'FF8A4A57',
-  border: 'FFE5D5D0',
+  category: argb(day.wine),
+  categoryText: argb(day['on-wine']),
+  task: argb(day.blush),
+  subtotal: argb(day.petal),
+  grandTotal: argb(day.track),
+  header: argb(day.ink),
+  border: argb(day.hush),
 };
 
 const PRICE_FMT = '#,##0.00" €"';
@@ -46,10 +50,10 @@ function renderBarChart(opts: {
   canvas.height = H;
   const ctx = canvas.getContext('2d')!;
 
-  ctx.fillStyle = '#ffffff';
+  ctx.fillStyle = day.page;
   ctx.fillRect(0, 0, W, H);
 
-  ctx.fillStyle = '#374151';
+  ctx.fillStyle = day.ink;
   ctx.font = 'bold 18px Arial';
   ctx.textAlign = 'left';
   ctx.fillText(title, 20, 28);
@@ -64,7 +68,7 @@ function renderBarChart(opts: {
   const niceMax = Math.max(opts.max ?? 0, ...values, 1);
 
   // Axes.
-  ctx.strokeStyle = '#d1d5db';
+  ctx.strokeStyle = day.track;
   ctx.lineWidth = 1;
   ctx.beginPath();
   ctx.moveTo(padLeft, padTop);
@@ -78,12 +82,12 @@ function renderBarChart(opts: {
   for (let i = 0; i <= steps; i++) {
     const v = (niceMax / steps) * i;
     const y = baselineY - (plotH * i) / steps;
-    ctx.strokeStyle = '#f3f4f6';
+    ctx.strokeStyle = day.hush;
     ctx.beginPath();
     ctx.moveTo(padLeft, y);
     ctx.lineTo(W - padRight, y);
     ctx.stroke();
-    ctx.fillStyle = '#9ca3af';
+    ctx.fillStyle = day.mauve;
     ctx.textAlign = 'right';
     ctx.fillText(valueFormatter(v), padLeft - 8, y + 4);
   }
@@ -101,12 +105,12 @@ function renderBarChart(opts: {
     ctx.fillStyle = barColor;
     ctx.fillRect(x, y, barW, h);
 
-    ctx.fillStyle = '#374151';
+    ctx.fillStyle = day.ink;
     ctx.font = 'bold 11px Arial';
     ctx.textAlign = 'center';
     ctx.fillText(valueFormatter(v), x + barW / 2, y - 6);
 
-    ctx.fillStyle = '#6b7280';
+    ctx.fillStyle = day.mauve;
     ctx.font = '11px Arial';
     const label = labels[i].length > 14 ? `${labels[i].slice(0, 13)}…` : labels[i];
     ctx.fillText(label, x + barW / 2, baselineY + 16);
@@ -118,7 +122,7 @@ function renderBarChart(opts: {
 function styleHeaderRow(row: ExcelJS.Row) {
   row.eachCell((cell) => {
     cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: COLOR.header } };
-    cell.font = { bold: true, color: { argb: 'FFFFFFFF' }, size: 11 };
+    cell.font = { bold: true, color: { argb: COLOR.categoryText }, size: 11 };
     cell.alignment = { vertical: 'middle' };
   });
   row.height = 22;
@@ -275,7 +279,7 @@ export async function exportToExcel(
   grandRow.getCell('price').value = firstSubRow ? { formula: sumIncluded(firstSubRow, lastSubRow) } : 0;
   grandRow.eachCell((cell) => {
     cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: COLOR.category } };
-    cell.font = { bold: true, color: { argb: 'FFFFFFFF' }, size: 12 };
+    cell.font = { bold: true, color: { argb: COLOR.categoryText }, size: 12 };
   });
   grandRow.height = 24;
   const grandTotalRowNumber = grandRow.number;
@@ -336,14 +340,14 @@ export async function exportToExcel(
       title: t('export.chartBudget'),
       labels,
       values: categories.map((c) => c.totalPrice),
-      barColor: '#D97B8A',
+      barColor: day.wine,
       valueFormatter: currencyFmt,
     });
     const progressChart = renderBarChart({
       title: t('export.chartProgress'),
       labels,
       values: categories.map((c) => c.averageProgress),
-      barColor: '#5B8A72',
+      barColor: day.rose,
       valueFormatter: pctFmt,
       max: 100,
     });
