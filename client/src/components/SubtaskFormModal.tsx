@@ -149,11 +149,6 @@ export const SubtaskFormModal = ({
               value={date}
               onChange={(e) => setDate(e.target.value)}
               className="field"
-              style={{
-                WebkitAppearance: 'none',
-                MozAppearance: 'none',
-                fontSize: '16px',
-              }}
             />
             {date && (
               <button

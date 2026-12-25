@@ -16,6 +16,11 @@
     @apply font-display;
   }
 
+  /* No double-tap zoom, so quick taps all register. */
+  button {
+    touch-action: manipulation;
+  }
+
   :focus-visible {
     @apply outline outline-2 outline-offset-2 outline-wine;
   }
@@ -45,6 +50,15 @@
 
   .field {
     @apply w-full rounded-xl border border-track bg-white px-3 py-2.5 text-base text-ink placeholder:text-mauve/70 focus:border-wine focus:outline-none focus:ring-1 focus:ring-wine;
+  }
+
+  /* iOS collapses an empty date input and centers its text. */
+  input[type='date'].field {
+    @apply block h-[52px] appearance-none text-left;
+  }
+
+  input[type='date'].field::-webkit-date-and-time-value {
+    @apply text-left;
   }
 
   .field-label {

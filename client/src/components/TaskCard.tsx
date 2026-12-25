@@ -97,14 +97,18 @@ export const TaskCard = ({ task, onUpdate, dragHandle, sortable = true }: TaskCa
           <button
             onClick={toggleExpanded}
             aria-expanded={isExpanded}
-            className="flex min-w-0 flex-1 items-start justify-between gap-3 text-left"
+            className="flex min-w-0 flex-1 items-start gap-2 text-left"
             title={isExpanded ? t('taskCard.collapse') : t('taskCard.expand')}
           >
-            <span className="min-w-0">
+            <Icon
+              name="chevron"
+              className={`mt-1 h-5 w-5 text-mauve transition-transform duration-200 ${isExpanded ? 'rotate-90' : ''}`}
+            />
+            <span className="min-w-0 flex-1">
               <h3 className="break-words text-lg font-semibold leading-snug sm:text-xl">{task.title}</h3>
               {task.comment && <span className="block text-[15px] text-mauve">{task.comment}</span>}
             </span>
-            <span className="flex-shrink-0 whitespace-nowrap pt-0.5 text-right">
+            <span className="ml-1 flex-shrink-0 whitespace-nowrap pt-0.5 text-right">
               <span className="block font-semibold">{task.averageProgress.toFixed(0)} %</span>
               <span className="block text-[15px] text-mauve">
                 {showSpending ? formatPrice(task.totalPrice || 0, language) : SPENDING_MASK}

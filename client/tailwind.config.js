@@ -5,6 +5,8 @@ export default {
     "./index.html",
     "./src/**/*.{js,ts,jsx,tsx}",
   ],
+  // Touch screens keep :hover on after a tap, which made toggled buttons look stuck.
+  future: { hoverOnlyWhenSupported: true },
   theme: {
     extend: {
       colors: {

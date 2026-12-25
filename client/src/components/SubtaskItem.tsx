@@ -24,6 +24,10 @@ export const SubtaskItem = ({ subtask, onUpdate, dragHandle }: SubtaskItemProps)
   const [showEditModal, setShowEditModal] = useState(false);
   const [showDeleteDialog, setShowDeleteDialog] = useState(false);
   const [highlight, setHighlight] = useState(false);
+  const [inTodoList, setInTodoList] = useState(subtask.inTodoList);
+  const wantedTodo = useRef(subtask.inTodoList);
+  const savedTodo = useRef(subtask.inTodoList);
+  const savingTodo = useRef(false);
   const rootRef = useRef<HTMLDivElement>(null);
 
   // When a search result targets this subtask, scroll it into view and flash a
@@ -46,13 +50,36 @@ export const SubtaskItem = ({ subtask, onUpdate, dragHandle }: SubtaskItemProps)
     return () => clearTimeout(timer);
   }, [highlight]);
 
+  // Follow the server state, except while a toggle is still being saved.
+  useEffect(() => {
+    if (savingTodo.current) return;
+    savedTodo.current = subtask.inTodoList;
+    wantedTodo.current = subtask.inTodoList;
+    setInTodoList(subtask.inTodoList);
+  }, [subtask]);
+
+  // Every click flips the button at once. Requests go one at a time and stop once
+  // the server has the last requested state, so quick clicks are never lost.
   const handleToggleTodo = async () => {
+    wantedTodo.current = !wantedTodo.current;
+    setInTodoList(wantedTodo.current);
+    if (savingTodo.current) return;
+
+    savingTodo.current = true;
     try {
-      await subtaskApi.setTodo(subtask.id, !subtask.inTodoList);
-      onUpdate();
+      while (savedTodo.current !== wantedTodo.current) {
+        const next = wantedTodo.current;
+        await subtaskApi.setTodo(subtask.id, next);
+        savedTodo.current = next;
+      }
     } catch (error) {
       console.error('Failed to update todo state:', error);
+      wantedTodo.current = savedTodo.current;
+      setInTodoList(savedTodo.current);
+    } finally {
+      savingTodo.current = false;
     }
+    onUpdate();
   };
 
   const handleDelete = async () => {
@@ -65,7 +92,7 @@ export const SubtaskItem = ({ subtask, onUpdate, dragHandle }: SubtaskItemProps)
   };
 
   const late = isLate(subtask.date, subtask.progressPercentage);
-  const todoLabel = subtask.inTodoList ? t('subtaskItem.removeFromTodo') : t('subtaskItem.addToTodo');
+  const todoLabel = inTodoList ? t('subtaskItem.removeFromTodo') : t('subtaskItem.addToTodo');
 
   return (
     <>
@@ -74,17 +101,18 @@ export const SubtaskItem = ({ subtask, onUpdate, dragHandle }: SubtaskItemProps)
         className={`group relative scroll-mt-32 rounded-xl bg-white p-3 transition ${highlight ? 'ring-2 ring-wine ring-offset-2' : ''}`}
       >
         <div className="flex items-start gap-2.5">
-          <ProgressRing percentage={subtask.progressPercentage} />
+          <div className="flex flex-shrink-0 flex-col items-center gap-0.5">
+            <ProgressRing percentage={subtask.progressPercentage} />
+            {/* The todo button is hidden until hover with a mouse, so flag the state here
+                (under the ring, where it never shifts the text). */}
+            {inTodoList && (
+              <span className="hidden text-wine mouse:block" title={t('dashboard.todoListButton')}>
+                <Icon name="list" className="h-4 w-4" />
+              </span>
+            )}
+          </div>
           <div className="min-w-0 flex-1">
-            <h4 className="break-words font-semibold leading-snug">
-              {subtask.title}
-              {/* The todo button is hidden until hover with a mouse, so flag the state here. */}
-              {subtask.inTodoList && (
-                <span className="ml-1.5 hidden align-[-3px] text-wine mouse:inline-block" title={t('dashboard.todoListButton')}>
-                  <Icon name="list" className="h-4 w-4" />
-                </span>
-              )}
-            </h4>
+            <h4 className="break-words font-semibold leading-snug">{subtask.title}</h4>
             <p className="text-sm text-mauve">
               {subtask.date && (
                 <span className={late ? 'font-semibold text-wine' : ''}>
@@ -126,14 +154,14 @@ export const SubtaskItem = ({ subtask, onUpdate, dragHandle }: SubtaskItemProps)
               {t('subtaskItem.linkLabel')}
             </a>
           )}
-          {/* With a mouse the actions show on hover/focus, over the percentage. */}
-          <div className="-mr-2 ml-auto flex mouse:absolute mouse:right-2 mouse:top-1 mouse:mr-0 mouse:rounded-lg mouse:bg-white mouse:opacity-0 mouse:transition-opacity mouse:focus-within:opacity-100 mouse:group-hover:opacity-100">
+          {/* With a mouse the actions show on hover or keyboard focus, over the percentage. */}
+          <div className="-mr-2 ml-auto flex mouse:absolute mouse:right-2 mouse:top-1 mouse:mr-0 mouse:rounded-lg mouse:bg-white mouse:opacity-0 mouse:transition-opacity mouse:has-[:focus-visible]:opacity-100 mouse:group-hover:opacity-100">
             <button
               onClick={handleToggleTodo}
-              className={`btn-icon mouse:h-7 mouse:w-7 ${subtask.inTodoList ? 'bg-blush text-wine' : ''}`}
+              className={`btn-icon mouse:h-7 mouse:w-7 ${inTodoList ? '!bg-wine !text-white hover:!bg-wine-dark' : ''}`}
               title={todoLabel}
               aria-label={todoLabel}
-              aria-pressed={subtask.inTodoList}
+              aria-pressed={inTodoList}
             >
               <Icon name="list" className="h-[18px] w-[18px]" />
             </button>

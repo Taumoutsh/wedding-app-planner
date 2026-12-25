@@ -28,6 +28,7 @@ export const Dashboard = ({ onOpenAdmin }: DashboardProps) => {
   const [showCategoryModal, setShowCategoryModal] = useState(false);
   // True once the search toolbar is pinned to the top of the window.
   const [isPinned, setIsPinned] = useState(false);
+  const lastRequest = useRef(0);
   const toolbarSentinel = useRef<HTMLDivElement>(null);
   const [exporting, setExporting] = useState(false);
   const [remainingOnly, setRemainingOnly] = useState<boolean>(
@@ -76,8 +77,11 @@ export const Dashboard = ({ onOpenAdmin }: DashboardProps) => {
   }, [hasToolbar]);
 
   const loadCategories = async () => {
+    const request = ++lastRequest.current;
     try {
       const response = await categoryApi.getAll();
+      // A newer reload is already on its way: this answer may be stale.
+      if (request !== lastRequest.current) return;
       setCategories(response.data);
     } catch (error) {
       console.error('Failed to load categories:', error);

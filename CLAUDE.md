@@ -164,6 +164,8 @@ category) switch what the dashboard shows:
   (migration `add_todo_list_flag`). The flag is global (same for every login and
   device), toggled via `PUT /api/subtasks/:id/todo` with `{ inTodoList: boolean }`
   (`subtaskApi.setTodo`)
+- The toggle is optimistic: every click flips it at once, and `SubtaskItem` sends
+  requests one at a time until the server has the last requested state
 - A "Todo list" header button opens `TodoListView` (a separate view, with a
   "Back" control) listing only flagged subtasks as a checklist — no comments,
   sorted by deadline (soonest first, undated last), each row showing the
