@@ -202,6 +202,9 @@ The application must be usable on mobile and computer.
 - The header shows two interlocked rings (`WeddingRings.tsx`): overall progress and
   total budget. Below it, the search toolbar sticks to the top on scroll and then
   also shows the progress and budget (from the `sm` breakpoint up)
+- The favicon (`client/public/favicon.svg`) draws the same two rings on a blush tile, with
+  the day palette's colors copied in since a static file cannot import them. When it changes,
+  regenerate `favicon-48.png` (fallback) and `apple-touch-icon.png` (180 px, square corners)
 - Icons come from `Icon.tsx`. With a mouse, a subtask's actions appear on hover or
   focus (Tailwind `mouse:` variant); on touch devices they are always visible
 - Amounts and dates are formatted per language with `client/src/utils/format.ts`
